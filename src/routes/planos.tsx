@@ -35,12 +35,12 @@ export const Route = createFileRoute("/planos")({
   head: () => ({
     meta: [
       {
-        title: "Assinatura — Manual Stock",
+        title: "Pagamento único — Casa dos Brutos",
       },
       {
         name: "description",
         content:
-          "Escolha seu plano do Manual Stock e tenha acesso à biblioteca completa de manuais técnicos para motocicletas.",
+          "Escolha seu acesso à Casa dos Brutos e tenha acesso vitalício à biblioteca completa de informações técnicas automotivas.",
       },
     ],
   }),
@@ -68,7 +68,7 @@ const PLANS: SubscriptionPlan[] = [
     billingPeriod: "1 mês de acesso",
     billingMonths: 1,
     checkoutUrl:
-      import.meta.env.VITE_LASTLINK_CHECKOUT_MENSAL ?? "",
+      import.meta.env.VITE_LOWIFY_CHECKOUT_MENSAL ?? "",
   },
   {
     id: "trimestral",
@@ -82,7 +82,7 @@ const PLANS: SubscriptionPlan[] = [
     badge: "Mais escolhido",
     highlighted: true,
     checkoutUrl:
-      import.meta.env.VITE_LASTLINK_CHECKOUT_TRIMESTRAL ?? "",
+      import.meta.env.VITE_LOWIFY_CHECKOUT_TRIMESTRAL ?? "",
   },
   {
     id: "anual",
@@ -96,7 +96,7 @@ const PLANS: SubscriptionPlan[] = [
     billingMonths: 12,
     badge: "Maior economia",
     checkoutUrl:
-      import.meta.env.VITE_LASTLINK_CHECKOUT_ANUAL ?? "",
+      import.meta.env.VITE_LOWIFY_CHECKOUT_ANUAL ?? "",
   },
 ];
 
@@ -169,7 +169,7 @@ function Subscription() {
 
       await trackMetaEvent("InitiateCheckout", {
         content_name: plan.name,
-        content_category: "Assinatura Manual Stock",
+        content_category: "Assinatura Casa dos Brutos",
         content_type: "product",
         content_ids: [plan.id],
         value: plan.priceValue,
@@ -177,7 +177,7 @@ function Subscription() {
         plan_id: plan.id,
         billing_period: plan.billingPeriod,
         billing_months: plan.billingMonths,
-        gateway: "lastlink",
+        gateway: "lowify",
         source_page: "public_subscription",
         checkout_url: sanitizeCheckoutUrl(checkoutUrl),
       });
@@ -201,16 +201,17 @@ function Subscription() {
         <div className="mx-auto max-w-3xl text-center">
           <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary">
             <Zap className="h-3 w-3" />
-            Manual Stock Pro
+            Casa dos Brutos
           </div>
 
           <h1 className="mt-5 text-3xl font-semibold tracking-tight md:text-5xl">
-            Escolha seu plano
+            Escolha seu acesso
           </h1>
 
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
-            Tenha acesso completo à biblioteca de manuais,
-            diagramas, catálogos e materiais técnicos.
+            Compre uma vez e tenha acesso vitalício à biblioteca
+            completa de manuais, diagramas, catálogos e
+            materiais técnicos.
           </p>
         </div>
 
@@ -307,7 +308,7 @@ function Subscription() {
 
             <div>
               <p className="text-sm font-medium">
-                Pagamento seguro pela Lastlink
+                Pagamento seguro pela Lowify
               </p>
 
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">

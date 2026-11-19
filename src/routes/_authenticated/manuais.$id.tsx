@@ -70,7 +70,7 @@ export const Route = createFileRoute(
   head: () => ({
     meta: [
       {
-        title: "Manual — Manual Stock",
+        title: "Manual — Casa dos Brutos",
       },
     ],
   }),

@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Tag } from "lucide-react";
 import { listBrands } from "@/lib/manuals.functions";
 
 export const Route = createFileRoute("/_authenticated/marcas/")({
-  head: () => ({ meta: [{ title: "Marcas — Manual Stock" }] }),
+  head: () => ({ meta: [{ title: "Marcas — Casa dos Brutos" }] }),
   component: BrandsIndex,
 });
 
@@ -36,12 +37,10 @@ function BrandsIndex() {
             <Link
               to="/marcas/$slug"
               params={{ slug: b.slug }}
-              className="group flex h-24 flex-col items-start justify-between rounded-2xl border border-border bg-card p-4 transition hover:border-primary/40 hover:bg-card/80"
+              className="group flex h-24 items-center gap-3 rounded-2xl border border-border bg-card p-4 transition hover:border-primary/40 hover:bg-card/80"
             >
-              <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary">
-                <Tag className="h-3.5 w-3.5" />
-              </div>
-              <div>
+              <BrandLogo name={b.name} logoUrl={b.logo_url} />
+              <div className="min-w-0">
                 <p className="text-sm font-medium">{b.name}</p>
                 <p className="text-[11px] text-muted-foreground">{b.country}</p>
               </div>
@@ -49,6 +48,32 @@ function BrandsIndex() {
           </motion.div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function BrandLogo({
+  name,
+  logoUrl,
+}: {
+  name: string;
+  logoUrl: string | null;
+}) {
+  const [hasError, setHasError] = useState(false);
+
+  return (
+    <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-2">
+      {logoUrl && !hasError ? (
+        <img
+          src={logoUrl}
+          alt={`Logo ${name}`}
+          loading="lazy"
+          onError={() => setHasError(true)}
+          className="h-full w-full object-contain"
+        />
+      ) : (
+        <Tag className="h-5 w-5 text-primary" aria-hidden="true" />
+      )}
     </div>
   );
 }

@@ -93,7 +93,7 @@ export const Route = createFileRoute(
   head: () => ({
     meta: [
       {
-        title: "Solicitar material — Manual Stock",
+        title: "Solicitar material — Casa dos Brutos",
       },
     ],
   }),
@@ -562,7 +562,7 @@ function RequestMaterialPage() {
                         .value,
                     )
                   }
-                  placeholder="Ex.: Case"
+                  placeholder="Ex.: Honda"
                   maxLength={100}
                   disabled={
                     submitMutation.isPending
@@ -592,7 +592,7 @@ function RequestMaterialPage() {
                         .value,
                     )
                   }
-                  placeholder="Ex.: W20 F, PC 200"
+                  placeholder="Ex.: CG 160 Titan"
                   maxLength={160}
                   disabled={
                     submitMutation.isPending

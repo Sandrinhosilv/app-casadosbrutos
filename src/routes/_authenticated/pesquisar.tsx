@@ -21,87 +21,32 @@ import {
 import { searchLibrary } from "@/lib/manuals.functions";
 
 const SUGGESTIONS = [
-  // Tratores
-  "Massey Ferguson 290",
-  "Massey Ferguson 275",
-  "John Deere 6110J",
-  "John Deere 5078E",
-  "Valtra A950",
-  "Valtra BH180",
-  "New Holland TT4030",
-  "New Holland TL75",
-  "Case IH Puma",
-  "Ford 6600",
-
-  // Colheitadeiras
-  "John Deere S550",
-  "John Deere S660",
-  "New Holland TC5090",
-  "Case IH Axial Flow",
-  "Massey Ferguson MF5650",
-
-  // Escavadeiras
-  "CAT 320",
-  "CAT 336",
-  "Komatsu PC200",
-  "Komatsu PC210",
-  "Hyundai R220LC",
-  "Doosan DX225",
-  "Volvo EC210",
-  "JCB JS220",
-
-  // Retroescavadeiras
-  "JCB 3CX",
-  "CAT 416F",
-  "Case 580N",
-  "New Holland B95B",
-
-  // Pás Carregadeiras
-  "CAT 924K",
-  "Komatsu WA200",
-  "Volvo L90H",
-  "SDLG LG936L",
-
-  // Motoniveladoras
-  "CAT 140K",
-  "Komatsu GD555",
-  "New Holland RG170B",
-
-  // Tratores de Esteira
-  "CAT D6T",
-  "Komatsu D65",
-  "John Deere 850J",
-
-  // Caminhões
+  "Fiat Uno",
+  "Fiat Strada",
+  "Volkswagen Gol",
+  "Volkswagen Polo",
+  "Chevrolet Onix",
+  "Toyota Corolla",
+  "Honda Civic",
+  "Toyota Hilux",
+  "Ford Ranger",
+  "Chevrolet S10",
+  "Volvo FH",
   "Scania R440",
-  "Scania R500",
-  "Volvo FH540",
-  "Volvo FMX",
-  "Mercedes Actros",
-  "Mercedes Atego",
+  "Mercedes-Benz Actros",
   "Volkswagen Constellation",
   "Ford Cargo",
-  "Iveco Hi-Way",
-  "DAF XF",
-
-  // Motores Diesel
+  "Iveco S-Way",
+  "John Deere 6110J",
+  "Massey Ferguson 290",
+  "New Holland TL75",
+  "Valtra BH180",
+  "CAT 320",
+  "Komatsu PC200",
+  "JCB 3CX",
+  "CAT 140K",
   "Cummins ISB",
-  "Cummins ISC",
-  "MWM X12",
   "Perkins 1104",
-  "Perkins 1106",
-  "Deutz BF4M",
-  "Yanmar 4TNV",
-  "Caterpillar C7",
-  "Caterpillar C9",
-
-  // Implementos Agrícolas
-  "Plantadeira Stara",
-  "Plantadeira Jumil",
-  "Pulverizador Jacto",
-  "Pulverizador Uniport",
-  "Semeadora Baldan",
-  "Grade Tatu",
 ];
 
 export const Route = createFileRoute(
@@ -207,7 +152,7 @@ function SearchPage() {
                   .value,
               )
             }
-            placeholder="Ex.: KOMATSU, CASE, JOHN DEERE..."
+            placeholder="Ex.: Corolla, Volvo FH, CAT 320..."
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground sm:text-base"
           />
 

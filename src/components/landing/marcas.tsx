@@ -2,12 +2,14 @@
 type Brand = {
   name: string;
   img: string;
+  vectorImg?: string;
 };
 
 const BRANDS_ROW_1: Brand[] = [
   {
     name: "Honda",
     img: "https://i.ibb.co/Wvzzdprb/hondal-1024x799.webp",
+    vectorImg: "https://cdn.simpleicons.org/honda",
   },
   {
     name: "Yamaha",
@@ -20,10 +22,12 @@ const BRANDS_ROW_1: Brand[] = [
   {
     name: "Suzuki",
     img: "https://i.ibb.co/j9nM5D2D/SUZUKI-1024x1024.webp",
+    vectorImg: "https://cdn.simpleicons.org/suzuki",
   },
   {
     name: "BMW",
     img: "https://i.ibb.co/Mk8sYKbf/BMW.webp",
+    vectorImg: "https://cdn.simpleicons.org/bmw",
   },
   {
     name: "Harley-Davidson",
@@ -47,14 +51,17 @@ const BRANDS_ROW_2: Brand[] = [
   {
     name: "KTM",
     img: "https://i.ibb.co/p6HhMxFs/KTM.webp",
+    vectorImg: "https://cdn.simpleicons.org/ktm",
   },
   {
     name: "Husqvarna",
     img: "https://i.ibb.co/3mSkrvXj/HUSQVARNA-1024x675.webp",
+    vectorImg: "https://cdn.simpleicons.org/husqvarna",
   },
   {
     name: "Ducati",
     img: "https://i.ibb.co/RGk58vrB/DUCATI-1024x1024.webp",
+    vectorImg: "https://cdn.simpleicons.org/ducati",
   },
 ];
 
@@ -156,7 +163,7 @@ function BrandCard({
     <article className="group/card flex h-20 w-32 shrink-0 flex-col items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/5 p-3 shadow-lg backdrop-blur-md transition duration-300 hover:border-primary/40 hover:bg-white/10 sm:h-24 sm:w-40 sm:rounded-2xl sm:p-4 md:h-28 md:w-48 lg:h-32 lg:w-56">
       <div className="flex min-h-0 flex-1 items-center justify-center">
         <img
-          src={brand.img}
+          src={brand.vectorImg ?? brand.img}
           alt={`Logo ${brand.name}`}
           loading="lazy"
           className="max-h-full max-w-[78%] object-contain opacity-70 transition duration-500 group-hover/card:scale-105 group-hover/card:opacity-100"

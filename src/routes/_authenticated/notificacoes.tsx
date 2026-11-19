@@ -68,7 +68,7 @@ export const Route = createFileRoute(
     meta: [
       {
         title:
-          "Notificações — Manual Stock",
+          "Notificações — Casa dos Brutos",
       },
     ],
   }),

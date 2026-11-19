@@ -9,48 +9,43 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as PlanosRouteImport } from './routes/planos'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedSuporteRouteImport } from './routes/_authenticated/suporte'
-import { Route as AuthenticatedSolicitarMaterialRouteImport } from './routes/_authenticated/solicitar-material'
-import { Route as AuthenticatedPesquisarRouteImport } from './routes/_authenticated/pesquisar'
-import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
-import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authenticated/notificacoes'
-import { Route as AuthenticatedMinhasSolicitacoesRouteImport } from './routes/_authenticated/minhas-solicitacoes'
-import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
-import { Route as AuthenticatedFavoritosRouteImport } from './routes/_authenticated/favoritos'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedAssinaturaRouteImport } from './routes/_authenticated/assinatura'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PlanosRouteImport } from './routes/planos'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AuthenticatedMarcasIndexRouteImport } from './routes/_authenticated/marcas.index'
+import { Route as AuthenticatedAssinaturaRouteImport } from './routes/_authenticated/assinatura'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedFavoritosRouteImport } from './routes/_authenticated/favoritos'
+import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
+import { Route as AuthenticatedMinhasSolicitacoesRouteImport } from './routes/_authenticated/minhas-solicitacoes'
+import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authenticated/notificacoes'
+import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as AuthenticatedPesquisarRouteImport } from './routes/_authenticated/pesquisar'
+import { Route as AuthenticatedSolicitarMaterialRouteImport } from './routes/_authenticated/solicitar-material'
+import { Route as AuthenticatedSuporteRouteImport } from './routes/_authenticated/suporte'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
-import { Route as AuthenticatedModelosSlugRouteImport } from './routes/_authenticated/modelos.$slug'
-import { Route as AuthenticatedMarcasSlugRouteImport } from './routes/_authenticated/marcas.$slug'
-import { Route as AuthenticatedManuaisIdRouteImport } from './routes/_authenticated/manuais.$id'
-import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin.usuarios'
-import { Route as AuthenticatedAdminSolicitacoesRouteImport } from './routes/_authenticated/admin.solicitacoes'
-import { Route as AuthenticatedAdminManuaisRouteImport } from './routes/_authenticated/admin.manuais'
 import { Route as AuthenticatedAdminLogsRouteImport } from './routes/_authenticated/admin.logs'
-import { Route as ApiPublicWebhooksLastlinkRouteImport } from './routes/api/public/webhooks/lastlink'
+import { Route as AuthenticatedAdminManuaisRouteImport } from './routes/_authenticated/admin.manuais'
+import { Route as AuthenticatedAdminSolicitacoesRouteImport } from './routes/_authenticated/admin.solicitacoes'
+import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin.usuarios'
+import { Route as AuthenticatedManuaisIdRouteImport } from './routes/_authenticated/manuais.$id'
+import { Route as AuthenticatedMarcasIndexRouteImport } from './routes/_authenticated/marcas.index'
+import { Route as AuthenticatedMarcasSlugRouteImport } from './routes/_authenticated/marcas.$slug'
+import { Route as AuthenticatedModelosSlugRouteImport } from './routes/_authenticated/modelos.$slug'
+import { Route as ApiInternalNotificationsNewUserRouteImport } from './routes/api/internal/notifications/new-user'
 import { Route as ApiPublicDownloadsManualIdRouteImport } from './routes/api/public/downloads.$manualId'
+import { Route as ApiPublicWebhooksIndexRouteImport } from './routes/api/public/webhooks/index'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlanosRoute = PlanosRouteImport.update({
-  id: '/planos',
-  path: '/planos',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -58,18 +53,66 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const PlanosRoute = PlanosRouteImport.update({
+  id: '/planos',
+  path: '/planos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedSuporteRoute = AuthenticatedSuporteRouteImport.update({
-  id: '/suporte',
-  path: '/suporte',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAssinaturaRoute = AuthenticatedAssinaturaRouteImport.update({
+  id: '/assinatura',
+  path: '/assinatura',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFavoritosRoute = AuthenticatedFavoritosRouteImport.update({
+  id: '/favoritos',
+  path: '/favoritos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHistoricoRoute = AuthenticatedHistoricoRouteImport.update({
+  id: '/historico',
+  path: '/historico',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMinhasSolicitacoesRoute =
+  AuthenticatedMinhasSolicitacoesRouteImport.update({
+    id: '/minhas-solicitacoes',
+    path: '/minhas-solicitacoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedNotificacoesRoute =
+  AuthenticatedNotificacoesRouteImport.update({
+    id: '/notificacoes',
+    path: '/notificacoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPesquisarRoute = AuthenticatedPesquisarRouteImport.update({
+  id: '/pesquisar',
+  path: '/pesquisar',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSolicitarMaterialRoute =
@@ -78,84 +121,25 @@ const AuthenticatedSolicitarMaterialRoute =
     path: '/solicitar-material',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedPesquisarRoute = AuthenticatedPesquisarRouteImport.update({
-  id: '/pesquisar',
-  path: '/pesquisar',
+const AuthenticatedSuporteRoute = AuthenticatedSuporteRouteImport.update({
+  id: '/suporte',
+  path: '/suporte',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
-  id: '/perfil',
-  path: '/perfil',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedNotificacoesRoute =
-  AuthenticatedNotificacoesRouteImport.update({
-    id: '/notificacoes',
-    path: '/notificacoes',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedMinhasSolicitacoesRoute =
-  AuthenticatedMinhasSolicitacoesRouteImport.update({
-    id: '/minhas-solicitacoes',
-    path: '/minhas-solicitacoes',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedHistoricoRoute = AuthenticatedHistoricoRouteImport.update({
-  id: '/historico',
-  path: '/historico',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedFavoritosRoute = AuthenticatedFavoritosRouteImport.update({
-  id: '/favoritos',
-  path: '/favoritos',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAssinaturaRoute = AuthenticatedAssinaturaRouteImport.update({
-  id: '/assinatura',
-  path: '/assinatura',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedMarcasIndexRoute =
-  AuthenticatedMarcasIndexRouteImport.update({
-    id: '/marcas/',
-    path: '/marcas/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
-const AuthenticatedModelosSlugRoute =
-  AuthenticatedModelosSlugRouteImport.update({
-    id: '/modelos/$slug',
-    path: '/modelos/$slug',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedMarcasSlugRoute = AuthenticatedMarcasSlugRouteImport.update({
-  id: '/marcas/$slug',
-  path: '/marcas/$slug',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const AuthenticatedAdminLogsRoute = AuthenticatedAdminLogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
-const AuthenticatedManuaisIdRoute = AuthenticatedManuaisIdRouteImport.update({
-  id: '/manuais/$id',
-  path: '/manuais/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAdminUsuariosRoute =
-  AuthenticatedAdminUsuariosRouteImport.update({
-    id: '/usuarios',
-    path: '/usuarios',
+const AuthenticatedAdminManuaisRoute =
+  AuthenticatedAdminManuaisRouteImport.update({
+    id: '/manuais',
+    path: '/manuais',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminSolicitacoesRoute =
@@ -164,21 +148,38 @@ const AuthenticatedAdminSolicitacoesRoute =
     path: '/solicitacoes',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminManuaisRoute =
-  AuthenticatedAdminManuaisRouteImport.update({
-    id: '/manuais',
-    path: '/manuais',
+const AuthenticatedAdminUsuariosRoute =
+  AuthenticatedAdminUsuariosRouteImport.update({
+    id: '/usuarios',
+    path: '/usuarios',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminLogsRoute = AuthenticatedAdminLogsRouteImport.update({
-  id: '/logs',
-  path: '/logs',
-  getParentRoute: () => AuthenticatedAdminRoute,
+const AuthenticatedManuaisIdRoute = AuthenticatedManuaisIdRouteImport.update({
+  id: '/manuais/$id',
+  path: '/manuais/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ApiPublicWebhooksLastlinkRoute =
-  ApiPublicWebhooksLastlinkRouteImport.update({
-    id: '/api/public/webhooks/lastlink',
-    path: '/api/public/webhooks/lastlink',
+const AuthenticatedMarcasIndexRoute =
+  AuthenticatedMarcasIndexRouteImport.update({
+    id: '/marcas/',
+    path: '/marcas/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMarcasSlugRoute = AuthenticatedMarcasSlugRouteImport.update({
+  id: '/marcas/$slug',
+  path: '/marcas/$slug',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedModelosSlugRoute =
+  AuthenticatedModelosSlugRouteImport.update({
+    id: '/modelos/$slug',
+    path: '/modelos/$slug',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const ApiInternalNotificationsNewUserRoute =
+  ApiInternalNotificationsNewUserRouteImport.update({
+    id: '/api/internal/notifications/new-user',
+    path: '/api/internal/notifications/new-user',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicDownloadsManualIdRoute =
@@ -187,6 +188,11 @@ const ApiPublicDownloadsManualIdRoute =
     path: '/api/public/downloads/$manualId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWebhooksIndexRoute = ApiPublicWebhooksIndexRouteImport.update({
+  id: '/api/public/webhooks/',
+  path: '/api/public/webhooks/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -214,8 +220,9 @@ export interface FileRoutesByFullPath {
   '/modelos/$slug': typeof AuthenticatedModelosSlugRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/marcas/': typeof AuthenticatedMarcasIndexRoute
+  '/api/internal/notifications/new-user': typeof ApiInternalNotificationsNewUserRoute
   '/api/public/downloads/$manualId': typeof ApiPublicDownloadsManualIdRoute
-  '/api/public/webhooks/lastlink': typeof ApiPublicWebhooksLastlinkRoute
+  '/api/public/webhooks/': typeof ApiPublicWebhooksIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -242,8 +249,9 @@ export interface FileRoutesByTo {
   '/modelos/$slug': typeof AuthenticatedModelosSlugRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/marcas': typeof AuthenticatedMarcasIndexRoute
+  '/api/internal/notifications/new-user': typeof ApiInternalNotificationsNewUserRoute
   '/api/public/downloads/$manualId': typeof ApiPublicDownloadsManualIdRoute
-  '/api/public/webhooks/lastlink': typeof ApiPublicWebhooksLastlinkRoute
+  '/api/public/webhooks': typeof ApiPublicWebhooksIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -273,8 +281,9 @@ export interface FileRoutesById {
   '/_authenticated/modelos/$slug': typeof AuthenticatedModelosSlugRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/marcas/': typeof AuthenticatedMarcasIndexRoute
+  '/api/internal/notifications/new-user': typeof ApiInternalNotificationsNewUserRoute
   '/api/public/downloads/$manualId': typeof ApiPublicDownloadsManualIdRoute
-  '/api/public/webhooks/lastlink': typeof ApiPublicWebhooksLastlinkRoute
+  '/api/public/webhooks/': typeof ApiPublicWebhooksIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -304,8 +313,9 @@ export interface FileRouteTypes {
     | '/modelos/$slug'
     | '/admin/'
     | '/marcas/'
+    | '/api/internal/notifications/new-user'
     | '/api/public/downloads/$manualId'
-    | '/api/public/webhooks/lastlink'
+    | '/api/public/webhooks/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -332,8 +342,9 @@ export interface FileRouteTypes {
     | '/modelos/$slug'
     | '/admin'
     | '/marcas'
+    | '/api/internal/notifications/new-user'
     | '/api/public/downloads/$manualId'
-    | '/api/public/webhooks/lastlink'
+    | '/api/public/webhooks'
   id:
     | '__root__'
     | '/'
@@ -362,8 +373,9 @@ export interface FileRouteTypes {
     | '/_authenticated/modelos/$slug'
     | '/_authenticated/admin/'
     | '/_authenticated/marcas/'
+    | '/api/internal/notifications/new-user'
     | '/api/public/downloads/$manualId'
-    | '/api/public/webhooks/lastlink'
+    | '/api/public/webhooks/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -373,38 +385,18 @@ export interface RootRouteChildren {
   PlanosRoute: typeof PlanosRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiInternalNotificationsNewUserRoute: typeof ApiInternalNotificationsNewUserRoute
   ApiPublicDownloadsManualIdRoute: typeof ApiPublicDownloadsManualIdRoute
-  ApiPublicWebhooksLastlinkRoute: typeof ApiPublicWebhooksLastlinkRoute
+  ApiPublicWebhooksIndexRoute: typeof ApiPublicWebhooksIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/planos': {
-      id: '/planos'
-      path: '/planos'
-      fullPath: '/planos'
-      preLoaderRoute: typeof PlanosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -414,74 +406,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/suporte': {
-      id: '/_authenticated/suporte'
-      path: '/suporte'
-      fullPath: '/suporte'
-      preLoaderRoute: typeof AuthenticatedSuporteRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/planos': {
+      id: '/planos'
+      path: '/planos'
+      fullPath: '/planos'
+      preLoaderRoute: typeof PlanosRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/solicitar-material': {
-      id: '/_authenticated/solicitar-material'
-      path: '/solicitar-material'
-      fullPath: '/solicitar-material'
-      preLoaderRoute: typeof AuthenticatedSolicitarMaterialRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/pesquisar': {
-      id: '/_authenticated/pesquisar'
-      path: '/pesquisar'
-      fullPath: '/pesquisar'
-      preLoaderRoute: typeof AuthenticatedPesquisarRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/perfil': {
-      id: '/_authenticated/perfil'
-      path: '/perfil'
-      fullPath: '/perfil'
-      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/notificacoes': {
-      id: '/_authenticated/notificacoes'
-      path: '/notificacoes'
-      fullPath: '/notificacoes'
-      preLoaderRoute: typeof AuthenticatedNotificacoesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/minhas-solicitacoes': {
-      id: '/_authenticated/minhas-solicitacoes'
-      path: '/minhas-solicitacoes'
-      fullPath: '/minhas-solicitacoes'
-      preLoaderRoute: typeof AuthenticatedMinhasSolicitacoesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/historico': {
-      id: '/_authenticated/historico'
-      path: '/historico'
-      fullPath: '/historico'
-      preLoaderRoute: typeof AuthenticatedHistoricoRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/favoritos': {
-      id: '/_authenticated/favoritos'
-      path: '/favoritos'
-      fullPath: '/favoritos'
-      preLoaderRoute: typeof AuthenticatedFavoritosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/assinatura': {
@@ -491,18 +448,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAssinaturaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/marcas/': {
-      id: '/_authenticated/marcas/'
-      path: '/marcas'
-      fullPath: '/marcas/'
-      preLoaderRoute: typeof AuthenticatedMarcasIndexRouteImport
+    '/_authenticated/favoritos': {
+      id: '/_authenticated/favoritos'
+      path: '/favoritos'
+      fullPath: '/favoritos'
+      preLoaderRoute: typeof AuthenticatedFavoritosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/historico': {
+      id: '/_authenticated/historico'
+      path: '/historico'
+      fullPath: '/historico'
+      preLoaderRoute: typeof AuthenticatedHistoricoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/minhas-solicitacoes': {
+      id: '/_authenticated/minhas-solicitacoes'
+      path: '/minhas-solicitacoes'
+      fullPath: '/minhas-solicitacoes'
+      preLoaderRoute: typeof AuthenticatedMinhasSolicitacoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notificacoes': {
+      id: '/_authenticated/notificacoes'
+      path: '/notificacoes'
+      fullPath: '/notificacoes'
+      preLoaderRoute: typeof AuthenticatedNotificacoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/perfil': {
+      id: '/_authenticated/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pesquisar': {
+      id: '/_authenticated/pesquisar'
+      path: '/pesquisar'
+      fullPath: '/pesquisar'
+      preLoaderRoute: typeof AuthenticatedPesquisarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/solicitar-material': {
+      id: '/_authenticated/solicitar-material'
+      path: '/solicitar-material'
+      fullPath: '/solicitar-material'
+      preLoaderRoute: typeof AuthenticatedSolicitarMaterialRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/suporte': {
+      id: '/_authenticated/suporte'
+      path: '/suporte'
+      fullPath: '/suporte'
+      preLoaderRoute: typeof AuthenticatedSuporteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/': {
@@ -512,39 +518,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/modelos/$slug': {
-      id: '/_authenticated/modelos/$slug'
-      path: '/modelos/$slug'
-      fullPath: '/modelos/$slug'
-      preLoaderRoute: typeof AuthenticatedModelosSlugRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/marcas/$slug': {
-      id: '/_authenticated/marcas/$slug'
-      path: '/marcas/$slug'
-      fullPath: '/marcas/$slug'
-      preLoaderRoute: typeof AuthenticatedMarcasSlugRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/manuais/$id': {
-      id: '/_authenticated/manuais/$id'
-      path: '/manuais/$id'
-      fullPath: '/manuais/$id'
-      preLoaderRoute: typeof AuthenticatedManuaisIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/usuarios': {
-      id: '/_authenticated/admin/usuarios'
-      path: '/usuarios'
-      fullPath: '/admin/usuarios'
-      preLoaderRoute: typeof AuthenticatedAdminUsuariosRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/solicitacoes': {
-      id: '/_authenticated/admin/solicitacoes'
-      path: '/solicitacoes'
-      fullPath: '/admin/solicitacoes'
-      preLoaderRoute: typeof AuthenticatedAdminSolicitacoesRouteImport
+    '/_authenticated/admin/logs': {
+      id: '/_authenticated/admin/logs'
+      path: '/logs'
+      fullPath: '/admin/logs'
+      preLoaderRoute: typeof AuthenticatedAdminLogsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/manuais': {
@@ -554,18 +532,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminManuaisRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/logs': {
-      id: '/_authenticated/admin/logs'
-      path: '/logs'
-      fullPath: '/admin/logs'
-      preLoaderRoute: typeof AuthenticatedAdminLogsRouteImport
+    '/_authenticated/admin/solicitacoes': {
+      id: '/_authenticated/admin/solicitacoes'
+      path: '/solicitacoes'
+      fullPath: '/admin/solicitacoes'
+      preLoaderRoute: typeof AuthenticatedAdminSolicitacoesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/api/public/webhooks/lastlink': {
-      id: '/api/public/webhooks/lastlink'
-      path: '/api/public/webhooks/lastlink'
-      fullPath: '/api/public/webhooks/lastlink'
-      preLoaderRoute: typeof ApiPublicWebhooksLastlinkRouteImport
+    '/_authenticated/admin/usuarios': {
+      id: '/_authenticated/admin/usuarios'
+      path: '/usuarios'
+      fullPath: '/admin/usuarios'
+      preLoaderRoute: typeof AuthenticatedAdminUsuariosRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/manuais/$id': {
+      id: '/_authenticated/manuais/$id'
+      path: '/manuais/$id'
+      fullPath: '/manuais/$id'
+      preLoaderRoute: typeof AuthenticatedManuaisIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/marcas/': {
+      id: '/_authenticated/marcas/'
+      path: '/marcas'
+      fullPath: '/marcas/'
+      preLoaderRoute: typeof AuthenticatedMarcasIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/marcas/$slug': {
+      id: '/_authenticated/marcas/$slug'
+      path: '/marcas/$slug'
+      fullPath: '/marcas/$slug'
+      preLoaderRoute: typeof AuthenticatedMarcasSlugRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/modelos/$slug': {
+      id: '/_authenticated/modelos/$slug'
+      path: '/modelos/$slug'
+      fullPath: '/modelos/$slug'
+      preLoaderRoute: typeof AuthenticatedModelosSlugRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/internal/notifications/new-user': {
+      id: '/api/internal/notifications/new-user'
+      path: '/api/internal/notifications/new-user'
+      fullPath: '/api/internal/notifications/new-user'
+      preLoaderRoute: typeof ApiInternalNotificationsNewUserRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/downloads/$manualId': {
@@ -573,6 +586,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/downloads/$manualId'
       fullPath: '/api/public/downloads/$manualId'
       preLoaderRoute: typeof ApiPublicDownloadsManualIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/webhooks/': {
+      id: '/api/public/webhooks/'
+      path: '/api/public/webhooks'
+      fullPath: '/api/public/webhooks/'
+      preLoaderRoute: typeof ApiPublicWebhooksIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -643,8 +663,9 @@ const rootRouteChildren: RootRouteChildren = {
   PlanosRoute: PlanosRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiInternalNotificationsNewUserRoute: ApiInternalNotificationsNewUserRoute,
   ApiPublicDownloadsManualIdRoute: ApiPublicDownloadsManualIdRoute,
-  ApiPublicWebhooksLastlinkRoute: ApiPublicWebhooksLastlinkRoute,
+  ApiPublicWebhooksIndexRoute: ApiPublicWebhooksIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

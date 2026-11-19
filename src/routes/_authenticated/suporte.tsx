@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LifeBuoy, Mail, MessageCircle } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/suporte")({
-  head: () => ({ meta: [{ title: "Suporte — Manual Stock" }] }),
+  head: () => ({ meta: [{ title: "Suporte — Casa dos Brutos" }] }),
   component: Support,
 });
 
@@ -19,7 +19,7 @@ function Support() {
 
       <div className="mt-10 grid gap-3 md:grid-cols-2">
         <a
-          href="mailto:suporte@manualstock.com.br"
+          href="mailto:casadosbrutosmotors@gmail.com"
           className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40"
         >
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
@@ -27,7 +27,7 @@ function Support() {
           </div>
           <div>
             <p className="text-sm font-medium">E-mail</p>
-            <p className="text-xs text-muted-foreground">suporte@manualstock.com.br</p>
+            <p className="text-xs text-muted-foreground">casadosbrutosmotors@gmail.com</p>
           </div>
         </a>
         <a

@@ -18,6 +18,7 @@ export const setUserSubscription = createServerFn({
       status: SubscriptionStatus;
       plan_id?: string;
       expires_at?: string;
+      billingPeriod?: "lifetime" | "mensal" | "trimestral" | "anual";
     }) =>
       z
         .object({
@@ -34,6 +35,15 @@ export const setUserSubscription = createServerFn({
           plan_id: z.string().uuid().optional(),
 
           expires_at: z.string().optional(),
+
+          billingPeriod: z
+            .enum([
+              "lifetime",
+              "mensal",
+              "trimestral",
+              "anual",
+            ])
+            .optional(),
         })
         .parse(input),
   )
@@ -45,6 +55,13 @@ export const setUserSubscription = createServerFn({
     );
 
     const now = new Date().toISOString();
+
+    const resolvedExpiresAt =
+      data.expires_at ??
+      resolveBillingPeriodExpiry(
+        data.billingPeriod,
+        now,
+      );
 
     let planId = data.plan_id ?? null;
 
@@ -77,7 +94,7 @@ export const setUserSubscription = createServerFn({
           : null,
 
       expires_at:
-        data.expires_at ?? null,
+        resolvedExpiresAt,
 
       cancelled_at:
         data.status === "cancelled"
@@ -114,3 +131,31 @@ export const setUserSubscription = createServerFn({
       subscription: result.data,
     };
   });
+
+function resolveBillingPeriodExpiry(
+  billingPeriod?: "lifetime" | "mensal" | "trimestral" | "anual",
+  referenceDate?: string,
+): string | null {
+  if (!billingPeriod || billingPeriod === "lifetime") {
+    return null;
+  }
+
+  const baseDate = new Date(referenceDate ?? new Date().toISOString());
+
+  const monthsMap = {
+    mensal: 1,
+    trimestral: 3,
+    anual: 12,
+  } as const;
+
+  const months = monthsMap[billingPeriod];
+
+  if (!months) {
+    return null;
+  }
+
+  const next = new Date(baseDate);
+  next.setUTCMonth(next.getUTCMonth() + months);
+
+  return next.toISOString();
+}

@@ -23,6 +23,33 @@ export const Route = createFileRoute("/_authenticated")({
       });
     }
 
+    const { data: roleData } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", data.user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+
+    /*
+     * Verificar se a assinatura está ativa.
+     * Se foi cancelada/reembolsada, bloqueia acesso.
+     */
+    const { data: subscriptionData } = await supabase
+      .from("subscriptions")
+      .select("status")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+
+    if (
+      (subscriptionData?.status === "cancelled" ||
+        subscriptionData?.status === "expired") &&
+      !roleData
+    ) {
+      throw redirect({
+        to: "/planos",
+      });
+    }
+
     return {
       user: data.user,
     };

@@ -12,8 +12,8 @@ import {
   useState,
 } from "react";
 
-import logoManualStock from "@/assets/logo.png";
-import imagemMecanico from "@/assets/logo.png";
+import logoCasaDosBrutos from "@/assets/logo.png";
+import imagemMecanico from "/tumb.avif";
 
 type TrackingSearch = Record<
   string,
@@ -107,20 +107,18 @@ export function HeroSection({
           className="mb-6 flex items-center justify-center gap-3 md:mb-8"
         >
           <img
-            src={
-              logoManualStock
-            }
-            alt="Manual Stock"
+            src={logoCasaDosBrutos}
+            alt="Casa dos Brutos"
             className="h-[48px] w-[48px] shrink-0 object-contain md:h-[64px] md:w-[64px]"
           />
 
           <div className="min-w-0 text-left leading-none">
             <p className="truncate text-xl font-extrabold uppercase tracking-wide text-white md:text-3xl">
-              Manual Stock
+              Casa dos Brutos
             </p>
 
             <p className="mt-1 truncate text-[10px] uppercase tracking-[0.22em] text-primary md:text-xs">
-              Manuais técnicos
+              Biblioteca técnica
             </p>
           </div>
         </motion.div>
@@ -141,17 +139,16 @@ export function HeroSection({
           }}
           className="mx-auto mb-6 max-w-6xl px-1 text-center text-[30px] font-black uppercase leading-[0.98] tracking-tight text-white sm:text-[42px] md:mb-8 md:text-[62px] lg:text-[76px]"
         >
-          Mais de 3.500
+          Conheça a
           <br />
 
           <span className="text-primary">
-            manuais direto da
-            concessionária
+            Casa dos Brutos
           </span>
 
           <br />
 
-          no seu celular
+          para mecânicos que querem velocidade
         </motion.h1>
 
         <motion.p
@@ -169,11 +166,8 @@ export function HeroSection({
           }}
           className="mx-auto mb-8 max-w-2xl px-2 text-center text-sm leading-relaxed text-muted-foreground sm:text-base md:text-lg"
         >
-          Manuais de serviço,
-          esquemas elétricos,
-          injeção eletrônica e
-          catálogos de peças para
-          mecânicos e oficinas.
+          Informações técnicas automotivas para diagnóstico,
+          manutenção e reparos com praticidade e agilidade no dia a dia.
         </motion.p>
 
         {/* VSL */}
@@ -207,7 +201,7 @@ export function HeroSection({
                     src={
                       imagemMecanico
                     }
-                    alt="Apresentação do Manual Stock"
+                      alt="Apresentação da Casa dos Brutos"
                     className="absolute inset-0 h-full w-full object-cover object-center"
                     loading="eager"
                     fetchPriority="high"
@@ -228,7 +222,7 @@ export function HeroSection({
               ) : (
                 <iframe
                   src="https://fast.wistia.net/embed/iframe/y5ym6khaaz?autoplay=1"
-                  title="Apresentação Manual Stock"
+                      title="Apresentação Casa dos Brutos"
                   allow="autoplay; fullscreen"
                   allowFullScreen
                   frameBorder="0"
@@ -353,4 +347,3 @@ export function HeroSection({
 }
 
 export default HeroSection;
-

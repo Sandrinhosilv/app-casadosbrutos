@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Redefinir senha — Manual Stock" },
+      { title: "Redefinir senha — Casa dos Brutos" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -43,7 +43,7 @@ function ResetPassword() {
           <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground glow-soft">
             <Wrench className="h-4 w-4" />
           </div>
-          <span className="text-lg font-semibold tracking-tight">Manual Stock</span>
+          <span className="text-lg font-semibold tracking-tight">Casa dos Brutos</span>
         </div>
         <h1 className="text-3xl font-semibold tracking-tight">Nova senha</h1>
         <p className="mt-2 text-sm text-muted-foreground">

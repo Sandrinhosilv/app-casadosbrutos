@@ -8,7 +8,7 @@ import { getDashboardOverview, updateProfile } from "@/lib/manuals.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
-  head: () => ({ meta: [{ title: "Perfil — Manual Stock" }] }),
+  head: () => ({ meta: [{ title: "Perfil — Casa dos Brutos" }] }),
   component: ProfilePage,
 });
 

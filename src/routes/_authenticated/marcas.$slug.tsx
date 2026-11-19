@@ -5,7 +5,7 @@ import { BookOpen } from "lucide-react";
 import { getBrand } from "@/lib/manuals.functions";
 
 export const Route = createFileRoute("/_authenticated/marcas/$slug")({
-  head: () => ({ meta: [{ title: "Marca — Manual Stock" }] }),
+  head: () => ({ meta: [{ title: "Marca — Casa dos Brutos" }] }),
   component: BrandDetail,
 });
 

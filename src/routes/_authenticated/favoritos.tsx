@@ -5,7 +5,7 @@ import { FileText, Heart } from "lucide-react";
 import { listMyFavorites } from "@/lib/manuals.functions";
 
 export const Route = createFileRoute("/_authenticated/favoritos")({
-  head: () => ({ meta: [{ title: "Favoritos — Manual Stock" }] }),
+  head: () => ({ meta: [{ title: "Favoritos — Casa dos Brutos" }] }),
   component: Favorites,
 });
 

@@ -93,7 +93,7 @@ export function TestimonialsSection() {
             </h2>
 
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Feedbacks reais de profissionais que utilizam o Manual Stock
+              Feedbacks reais de profissionais que utilizam a Casa dos Brutos
               diariamente em suas oficinas.
             </p>
           </motion.div>
@@ -199,4 +199,3 @@ function FeedbackCard({
 }
 
 export default TestimonialsSection;
-

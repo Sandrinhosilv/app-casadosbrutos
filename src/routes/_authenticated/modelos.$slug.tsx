@@ -5,7 +5,7 @@ import { FileText } from "lucide-react";
 import { getModel } from "@/lib/manuals.functions";
 
 export const Route = createFileRoute("/_authenticated/modelos/$slug")({
-  head: () => ({ meta: [{ title: "Modelo — Manual Stock" }] }),
+  head: () => ({ meta: [{ title: "Modelo — Casa dos Brutos" }] }),
   component: ModelDetail,
 });
 

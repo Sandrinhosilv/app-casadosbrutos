@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 
 import {
   assertAdmin,
@@ -357,6 +358,63 @@ export const getAdminOverview =
           }
         }
 
+        const topDownloadsQuery =
+          await supabaseAdmin
+            .from("downloads")
+            .select(
+              `
+                manuals (
+                  id,
+                  title,
+                  manual_type
+                )
+              `,
+            );
+
+        if (topDownloadsQuery.error) {
+          console.error(
+            "[getAdminOverview] Erro ao calcular downloads mais populares:",
+            topDownloadsQuery.error,
+          );
+        }
+
+        const topDownloadsMap =
+          new Map<
+            string,
+            {
+              title: string;
+              type: string | null;
+              count: number;
+            }
+          >();
+
+        for (const row of topDownloadsQuery.data ?? []) {
+          const manual =
+            Array.isArray(row.manuals)
+              ? row.manuals[0]
+              : row.manuals;
+
+          if (!manual?.title) {
+            continue;
+          }
+
+          const key = manual.id ?? manual.title;
+          const current = topDownloadsMap.get(key) ?? {
+            title: manual.title,
+            type: manual.manual_type ?? null,
+            count: 0,
+          };
+
+          current.count += 1;
+          topDownloadsMap.set(key, current);
+        }
+
+        const topDownloads = Array.from(
+          topDownloadsMap.values(),
+        )
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 8);
+
         return {
           totalUsers:
             usersResult.count ??
@@ -396,6 +454,153 @@ export const getAdminOverview =
                     : null,
               }),
             ),
+
+          topDownloads,
         };
       },
     );
+
+export const getAdminRevenueMetrics =
+  createServerFn({
+    method: "POST",
+  })
+    .middleware([requireSupabaseAuth])
+    .validator(
+      (input: {
+        startDate?: string;
+        endDate?: string;
+      }) =>
+        z
+          .object({
+            startDate: z
+              .string()
+              .datetime()
+              .optional(),
+            endDate: z
+              .string()
+              .datetime()
+              .optional(),
+          })
+          .parse(input),
+    )
+    .handler(async ({ data, context }) => {
+      await assertAdmin(context);
+
+      const { supabaseAdmin } =
+        await import(
+          "@/integrations/supabase/client.server",
+        );
+
+      const now = new Date();
+      const startDate =
+        data.startDate ??
+        new Date(
+          now.getTime() -
+            30 * 24 * 60 * 60 * 1000,
+        ).toISOString();
+
+      const endDate =
+        data.endDate ??
+        new Date(
+          now.getTime() +
+            24 * 60 * 60 * 1000,
+        ).toISOString();
+
+      const { data: payments, error } =
+        await supabaseAdmin
+          .from("payments")
+          .select("amount, status, paid_at, created_at")
+          .gte("created_at", startDate)
+          .lte("created_at", endDate);
+
+      if (error) {
+        throwQueryError(
+          error,
+          "Erro ao carregar métricas de faturamento",
+        );
+      }
+
+      const revenue =
+        (payments ?? []).reduce(
+          (sum, payment) => {
+            const isPaid =
+              payment.status === "paid";
+            const isRefunded =
+              payment.status === "refunded";
+            const isChargeback =
+              payment.status === "chargeback";
+
+            if (isPaid && payment.amount) {
+              return sum + Number(payment.amount);
+            }
+
+            if (isRefunded && payment.amount) {
+              return sum - Number(payment.amount);
+            }
+
+            if (isChargeback && payment.amount) {
+              return sum - Number(payment.amount);
+            }
+
+            return sum;
+          },
+          0,
+        );
+
+      const refundsTotal =
+        (payments ?? [])
+          .filter(
+            (payment) =>
+              payment.status === "refunded",
+          )
+          .reduce(
+            (sum, payment) =>
+              sum + Number(payment.amount ?? 0),
+            0,
+          );
+
+      const chargebacksTotal =
+        (payments ?? [])
+          .filter(
+            (payment) =>
+              payment.status === "chargeback",
+          )
+          .reduce(
+            (sum, payment) =>
+              sum + Number(payment.amount ?? 0),
+            0,
+          );
+
+      const paidTotal =
+        (payments ?? [])
+          .filter(
+            (payment) =>
+              payment.status === "paid",
+          )
+          .reduce(
+            (sum, payment) =>
+              sum + Number(payment.amount ?? 0),
+            0,
+          );
+
+      return {
+        startDate,
+        endDate,
+        totalRevenue: Number(revenue.toFixed(2)),
+        paidRevenue: Number(paidTotal.toFixed(2)),
+        refundsTotal: Number(refundsTotal.toFixed(2)),
+        chargebacksTotal: Number(chargebacksTotal.toFixed(2)),
+        netRevenue: Number(
+          (paidTotal - refundsTotal - chargebacksTotal).toFixed(2),
+        ),
+        paidOrders: (payments ?? []).filter(
+          (payment) => payment.status === "paid",
+        ).length,
+        refundedOrders: (payments ?? []).filter(
+          (payment) => payment.status === "refunded",
+        ).length,
+        chargebackOrders: (payments ?? []).filter(
+          (payment) => payment.status === "chargeback",
+        ).length,
+      };
+    });

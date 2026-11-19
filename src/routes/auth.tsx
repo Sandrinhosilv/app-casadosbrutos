@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import logoCasadosbrutos from "@/assets/logo.png";
+import logoCasaDosBrutos from "@/assets/logo.png";
 import { supabase } from "@/integrations/supabase/client";
 import {
   notifyNewUserServer,
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       {
-        title: "Casa dos brutos",
+        title: "Casa dos Brutos",
       },
       {
         name: "robots",
@@ -98,6 +98,20 @@ function AuthPage() {
     logoFailed,
     setLogoFailed,
   ] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(
+      window.location.search,
+    );
+
+    const reason = params.get("reason");
+
+    if (reason === "subscription_cancelled") {
+      toast.error(
+        "Sua assinatura foi cancelada. Não é possível acessar.",
+      );
+    }
+  }, []);
 
   async function redirectByRole(
     userId: string,
@@ -673,7 +687,7 @@ function AuthPage() {
           Ao continuar, você concorda
           com os termos de uso e a
           política de privacidade do
-          Casa dos brutos.
+          Casa dos Brutos.
         </p>
       </div>
     </main>
@@ -691,8 +705,8 @@ function BrandLogo({
     <div className="mb-8 flex justify-center">
       {!failed ? (
         <img
-          src={logoCasadosbrutos}
-          alt="Casa dos brutos"
+          src={logoCasaDosBrutos}
+          alt="Casa dos Brutos"
           className="h-24 w-auto object-contain"
           onError={onError}
         />

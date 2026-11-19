@@ -49,7 +49,7 @@ declare global {
   interface Window {
     fbq?: MetaPixelFunction;
     _fbq?: MetaPixelFunction;
-    __manualStockPixelLoaded?: boolean;
+    __ManualstockPixelLoaded?: boolean;
   }
 }
 
@@ -497,7 +497,7 @@ function initializeMetaPixel(
   }
 
   if (
-    window.__manualStockPixelLoaded &&
+    window.__ManualstockPixelLoaded &&
     window.fbq
   ) {
     return;
@@ -554,7 +554,7 @@ function initializeMetaPixel(
     script.src =
       "https://connect.facebook.net/en_US/fbevents.js";
 
-    script.dataset.manualStockMetaPixel =
+    script.dataset.ManualstockMetaPixel =
       "true";
 
     document.head.appendChild(
@@ -567,7 +567,7 @@ function initializeMetaPixel(
     pixelId,
   );
 
-  window.__manualStockPixelLoaded =
+  window.__ManualstockPixelLoaded =
     true;
 }
 

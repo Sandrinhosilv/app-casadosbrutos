@@ -86,7 +86,7 @@ export const Route = createFileRoute(
     meta: [
       {
         title:
-          "Assinatura — Casa dos Brutos",
+          "Pagamento único — Casa dos Brutos",
       },
     ],
   }),
@@ -130,7 +130,7 @@ const PLANS: SubscriptionPlan[] = [
 
     checkoutUrl:
       import.meta.env
-        .VITE_LASTLINK_CHECKOUT_MENSAL ??
+        .VITE_LOWIFY_CHECKOUT_MENSAL ??
       "",
   },
 
@@ -167,7 +167,7 @@ const PLANS: SubscriptionPlan[] = [
 
     checkoutUrl:
       import.meta.env
-        .VITE_LASTLINK_CHECKOUT_TRIMESTRAL ??
+        .VITE_LOWIFY_CHECKOUT_TRIMESTRAL ??
       "",
   },
 
@@ -200,7 +200,7 @@ const PLANS: SubscriptionPlan[] = [
 
     checkoutUrl:
       import.meta.env
-        .VITE_LASTLINK_CHECKOUT_ANUAL ??
+        .VITE_LOWIFY_CHECKOUT_ANUAL ??
       "",
   },
 ];
@@ -372,7 +372,7 @@ function Subscription() {
             plan.name,
 
           content_category:
-            "Assinatura Manual Stock",
+            "Assinatura Casa dos Brutos",
 
           content_type:
             "product",
@@ -401,7 +401,7 @@ function Subscription() {
             "none",
 
           gateway:
-            "lastlink",
+            "lowify",
 
           checkout_url:
             sanitizeCheckoutUrl(
@@ -428,15 +428,20 @@ function Subscription() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-14">
       <div className="mx-auto max-w-3xl text-center">
-        
+        <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary">
+          <Zap className="h-3 w-3" />
+
+          Casa dos Brutos
+        </div>
 
         <h1 className="mt-5 text-3xl font-semibold tracking-tight md:text-5xl">
-          Escolha seu plano
+          Escolha seu acesso
         </h1>
 
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
-          Tenha acesso completo à biblioteca de manuais,
-          diagramas, catálogos e materiais técnicos.
+          Compre uma vez e tenha acesso vitalício à biblioteca
+          completa de manuais, diagramas, catálogos e
+          materiais técnicos.
         </p>
       </div>
 
@@ -477,9 +482,9 @@ function Subscription() {
               </p>
 
               <p className="mt-1 text-sm text-muted-foreground">
-                Você já possui uma assinatura ativa. Os planos
-                abaixo continuam disponíveis para renovação ou
-                troca de período.
+                Você já possui acesso liberado. Os planos abaixo
+                continuam disponíveis para aquisição de upgrades ou
+                acesso adicional, se necessário.
               </p>
             </div>
           </div>
@@ -584,8 +589,8 @@ function Subscription() {
                 }`}
               >
                 {active
-                  ? "Renovar ou trocar"
-                  : "Escolher plano"}
+                  ? "Comprar novamente"
+                  : "Comprar agora"}
 
                 <ExternalLink className="h-4 w-4" />
               </button>
@@ -600,13 +605,13 @@ function Subscription() {
 
           <div>
             <p className="text-sm font-medium">
-              Pagamento seguro pela Lastlink
+              Pagamento único e seguro pela Lowify
             </p>
 
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Após a confirmação do pagamento, sua assinatura será
-              atualizada automaticamente pelo webhook e o acesso aos
-              downloads será liberado.
+              Após a confirmação do pagamento, seu acesso será
+              liberado automaticamente pelo webhook e os downloads
+              ficarão disponíveis para uso vitalício.
             </p>
           </div>
         </div>
@@ -916,7 +921,7 @@ function getStatusLabel(
 ): string {
   switch (status) {
     case "active":
-      return "Assinatura ativa";
+      return "Acesso ativo";
 
     case "trial":
       return "Período de teste";
@@ -925,13 +930,13 @@ function getStatusLabel(
       return "Pagamento pendente";
 
     case "cancelled":
-      return "Assinatura cancelada";
+      return "Acesso cancelado";
 
     case "expired":
-      return "Assinatura expirada";
+      return "Acesso expirado";
 
     default:
-      return "Sem assinatura ativa";
+      return "Sem acesso ativo";
   }
 }
 
@@ -1011,7 +1016,7 @@ function buildCheckoutUrl(
   ) {
     url.searchParams.set(
       "utm_source",
-      "casa-dos-brutos",
+      "manual-stock",
     );
   }
 
@@ -1207,4 +1212,3 @@ function getErrorMessage(
 
   return fallback;
 }
-

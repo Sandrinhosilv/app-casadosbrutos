@@ -6,7 +6,7 @@ import { FileText, History } from "lucide-react";
 import { listMyDownloads } from "@/lib/manuals.functions";
 
 export const Route = createFileRoute("/_authenticated/historico")({
-  head: () => ({ meta: [{ title: "Histórico — Manual Stock" }] }),
+  head: () => ({ meta: [{ title: "Histórico — Casa dos Brutos" }] }),
   component: HistoryPage,
 });
 

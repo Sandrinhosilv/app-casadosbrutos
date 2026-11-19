@@ -451,6 +451,7 @@ export const listBrands =
           id,
           slug,
           name,
+          logo_url,
           country
         `,
       )

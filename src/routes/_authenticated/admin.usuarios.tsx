@@ -20,9 +20,12 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import {
+  deactivateUserAccess,
   listAdminUsers,
+  resetUserPassword,
   setUserRole,
   setUserSubscription,
+  updateAdminUserProfile,
 } from "@/lib/admin";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -35,6 +38,12 @@ type SubscriptionStatus =
   | "past_due"
   | "cancelled"
   | "expired";
+
+type BillingPeriod =
+  | "lifetime"
+  | "mensal"
+  | "trimestral"
+  | "anual";
 
 type AdminPlan = {
   id: string;
@@ -78,7 +87,18 @@ type SubscriptionMutationInput = {
   status: SubscriptionStatus;
   plan_id?: string;
   expires_at?: string;
+  billingPeriod?: BillingPeriod;
 };
+
+const billingPeriodOptions: Array<{
+  value: BillingPeriod;
+  label: string;
+}> = [
+  { value: "mensal", label: "Mensal" },
+  { value: "trimestral", label: "Trimestral" },
+  { value: "anual", label: "Anual" },
+  { value: "lifetime", label: "Vitalício" },
+];
 
 const statusLabels: Record<
   SubscriptionStatus,
@@ -236,8 +256,26 @@ function AdminUsers() {
       setUserSubscription,
     );
 
+  const updateUserProfile =
+    useServerFn(
+      updateAdminUserProfile,
+    );
+
+  const resetPassword =
+    useServerFn(
+      resetUserPassword,
+    );
+
+  const deactivateAccess =
+    useServerFn(
+      deactivateUserAccess,
+    );
+
   const [search, setSearch] =
     useState("");
+
+  const [selectedBillingPeriods, setSelectedBillingPeriods] =
+    useState<Record<string, BillingPeriod>>({});
 
   const normalizedSearch =
     useMemo(
@@ -391,22 +429,48 @@ function AdminUsers() {
   function activateSubscription(
     userId: string,
   ) {
-    subscriptionMutation.mutate({
+    const billingPeriod =
+      selectedBillingPeriods[userId] ?? "mensal";
+
+    const payload: SubscriptionMutationInput = {
       userId,
       status: "active",
-      expires_at:
-        addDaysToNow(30),
-    });
+      billingPeriod,
+    };
+
+    if (billingPeriod === "lifetime") {
+      delete payload.expires_at;
+    }
+
+    subscriptionMutation.mutate(payload);
   }
 
   function startTrial(
     userId: string,
   ) {
-    subscriptionMutation.mutate({
+    const billingPeriod =
+      selectedBillingPeriods[userId] ?? "mensal";
+
+    const payload: SubscriptionMutationInput = {
       userId,
       status: "trial",
-      expires_at:
-        addDaysToNow(7),
+      billingPeriod,
+    };
+
+    if (billingPeriod !== "lifetime") {
+      payload.expires_at = addDaysToNow(7);
+    }
+
+    subscriptionMutation.mutate(payload);
+  }
+
+  function activateLifetime(
+    userId: string,
+  ) {
+    subscriptionMutation.mutate({
+      userId,
+      status: "active",
+      billingPeriod: "lifetime",
     });
   }
 
@@ -417,6 +481,196 @@ function AdminUsers() {
       userId,
       status: "cancelled",
     });
+  }
+
+  async function editUser(user: AdminUser) {
+    const nextName =
+      window.prompt(
+        "Alterar nome do usuário:",
+        user.full_name ?? "",
+      );
+
+    if (nextName === null) {
+      return;
+    }
+
+    const nextEmail =
+      window.prompt(
+        "Alterar e-mail do usuário:",
+        user.email ?? "",
+      );
+
+    if (nextEmail === null) {
+      return;
+    }
+
+    try {
+      await updateUserProfile({
+        data: {
+          userId: user.id,
+          full_name:
+            nextName.trim() || undefined,
+          email:
+            nextEmail.trim() || undefined,
+        },
+      });
+
+      toast.success(
+        "Dados do usuário atualizados.",
+      );
+
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["admin", "users"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["admin", "overview"],
+        }),
+      ]);
+    } catch (error) {
+      toast.error(
+        getErrorMessage(
+          error,
+          "Não foi possível atualizar o usuário.",
+        ),
+      );
+    }
+  }
+
+  async function resetToDefaultPassword(
+    user: AdminUser,
+  ) {
+    const confirmed =
+      window.confirm(
+        `Deseja redefinir a senha para o padrão do usuário ${user.email ?? "este usuário"}?`,
+      );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const defaultPassword =
+        import.meta.env.VITE_DEFAULT_USER_PASSWORD;
+
+      if (!defaultPassword) {
+        throw new Error(
+          "VITE_DEFAULT_USER_PASSWORD não configurada no ambiente.",
+        );
+      }
+
+      await resetPassword({
+        data: {
+          userId: user.id,
+          password: defaultPassword,
+        },
+      });
+
+      toast.success(
+        "Senha padrão redefinida com sucesso.",
+      );
+    } catch (error) {
+      toast.error(
+        getErrorMessage(
+          error,
+          "Não foi possível redefinir a senha.",
+        ),
+      );
+    }
+  }
+
+  async function deactivateUser(
+    user: AdminUser,
+  ) {
+    const confirmed =
+      window.confirm(
+        `Deseja inativar o acesso de ${user.email ?? "este usuário"}?`
+      );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const result = await deactivateAccess({
+        data: {
+          userId: user.id,
+          removeAuthUser: false,
+        },
+      });
+
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success(
+        "Acesso do usuário inativado com sucesso.",
+      );
+
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["admin", "users"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["admin", "overview"],
+        }),
+      ]);
+    } catch (error) {
+      toast.error(
+        getErrorMessage(
+          error,
+          "Não foi possível inativar o acesso.",
+        ),
+      );
+    }
+  }
+
+  async function removeUserFromAuth(
+    user: AdminUser,
+  ) {
+    const confirmed =
+      window.confirm(
+        `ATENÇÃO: isso removerá o usuário do auth e bloqueia o login imediatamente para ${user.email ?? "este usuário"}. Continuar?`
+      );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const result = await deactivateAccess({
+        data: {
+          userId: user.id,
+          removeAuthUser: true,
+        },
+      });
+
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success(
+        "Usuário removido do sistema com sucesso.",
+      );
+
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["admin", "users"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["admin", "overview"],
+        }),
+      ]);
+    } catch (error) {
+      toast.error(
+        getErrorMessage(
+          error,
+          "Não foi possível remover o usuário.",
+        ),
+      );
+    }
   }
 
   return (
@@ -670,11 +924,73 @@ function AdminUsers() {
                                   }
                                 </div>
                               )}
+
+                              <label className="mt-2 block text-[11px] text-muted-foreground">
+                                Período
+                                <select
+                                  value={
+                                    selectedBillingPeriods[
+                                      user.id
+                                    ] ?? "mensal"
+                                  }
+                                  onChange={(event) =>
+                                    setSelectedBillingPeriods(
+                                      (previous) => ({
+                                        ...previous,
+                                        [user.id]:
+                                          event.target.value as BillingPeriod,
+                                      }),
+                                    )
+                                  }
+                                  className="mt-1 h-8 w-full rounded-lg border border-border bg-background px-2 text-xs outline-none transition focus:border-primary"
+                                >
+                                  {billingPeriodOptions.map((option) => (
+                                    <option
+                                      key={option.value}
+                                      value={option.value}
+                                    >
+                                      {option.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
                             </div>
                           ) : (
-                            <span className="inline-flex rounded-full border border-border bg-muted px-2.5 py-1 text-[11px] text-muted-foreground">
-                              Sem assinatura
-                            </span>
+                            <div className="space-y-2">
+                              <span className="inline-flex rounded-full border border-border bg-muted px-2.5 py-1 text-[11px] text-muted-foreground">
+                                Sem assinatura
+                              </span>
+
+                              <label className="block text-[11px] text-muted-foreground">
+                                Período
+                                <select
+                                  value={
+                                    selectedBillingPeriods[
+                                      user.id
+                                    ] ?? "mensal"
+                                  }
+                                  onChange={(event) =>
+                                    setSelectedBillingPeriods(
+                                      (previous) => ({
+                                        ...previous,
+                                        [user.id]:
+                                          event.target.value as BillingPeriod,
+                                      }),
+                                    )
+                                  }
+                                  className="mt-1 h-8 w-full rounded-lg border border-border bg-background px-2 text-xs outline-none transition focus:border-primary"
+                                >
+                                  {billingPeriodOptions.map((option) => (
+                                    <option
+                                      key={option.value}
+                                      value={option.value}
+                                    >
+                                      {option.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            </div>
                           )}
                         </td>
 
@@ -693,6 +1009,30 @@ function AdminUsers() {
 
                         <td className="px-4 py-4 text-right">
                           <div className="flex flex-wrap justify-end gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() =>
+                                editUser(user)
+                              }
+                            >
+                              Editar
+                            </Button>
+
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() =>
+                                resetToDefaultPassword(
+                                  user,
+                                )
+                              }
+                            >
+                              Senha padrão
+                            </Button>
+
                             <Button
                               type="button"
                               size="sm"
@@ -753,6 +1093,36 @@ function AdminUsers() {
                                 isPending
                               }
                               onClick={() =>
+                                activateLifetime(
+                                  user.id,
+                                )
+                              }
+                            >
+                              {isSubscriptionPending &&
+                              subscriptionMutation
+                                .variables
+                                ?.status ===
+                                "active" &&
+                              subscriptionMutation
+                                .variables
+                                ?.billingPeriod ===
+                                "lifetime" ? (
+                                <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <CheckCircle2 className="mr-2 h-3.5 w-3.5" />
+                              )}
+
+                              Vitalício
+                            </Button>
+
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={
+                                isPending
+                              }
+                              onClick={() =>
                                 cancelSubscription(
                                   user.id,
                                 )
@@ -769,6 +1139,28 @@ function AdminUsers() {
                               )}
 
                               Cancelar
+                            </Button>
+
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="destructive"
+                              onClick={() =>
+                                deactivateUser(user)
+                              }
+                            >
+                              Inativar
+                            </Button>
+
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="destructive"
+                              onClick={() =>
+                                removeUserFromAuth(user)
+                              }
+                            >
+                              Remover
                             </Button>
                           </div>
                         </td>

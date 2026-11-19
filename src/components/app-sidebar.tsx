@@ -33,7 +33,7 @@ import {
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
-import logoManualStock from "@/assets/logo.png";
+import logoCasaDosBrutos from "@/assets/logo.png";
 import { checkIsAdmin } from "@/lib/admin";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -282,8 +282,8 @@ export function AppSidebar({
           aria-label="Ir para o dashboard"
         >
           <img
-            src={logoManualStock}
-            alt="Manual Stock"
+            src={logoCasaDosBrutos}
+            alt="Casa dos Brutos"
             className="h-16 w-auto max-w-[190px] object-contain"
           />
         </Link>
@@ -522,8 +522,8 @@ export function MobileTopbar() {
           aria-label="Ir para o dashboard"
         >
           <img
-            src={logoManualStock}
-            alt="Manual Stock"
+            src={logoCasaDosBrutos}
+            alt="Casa dos Brutos"
             className="h-11 w-auto max-w-[150px] object-contain"
           />
         </Link>

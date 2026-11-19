@@ -29,7 +29,7 @@ import {
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
-import logoManualStock from "@/assets/logo.png";
+import logoCasaDosBrutos from "@/assets/logo.png";
 import {
   getUnreadNotificationCount,
 } from "@/lib/notifications.functions";
@@ -197,9 +197,9 @@ export function AdminSidebar({
         >
           <img
             src={
-              logoManualStock
+              logoCasaDosBrutos
             }
-            alt="Manual Stock"
+            alt="Casa dos Brutos"
             className="h-16 w-auto max-w-[190px] object-contain"
           />
         </Link>
@@ -426,9 +426,9 @@ export function AdminMobileTopbar() {
         >
           <img
             src={
-              logoManualStock
+              logoCasaDosBrutos
             }
-            alt="Manual Stock"
+            alt="Casa dos Brutos"
             className="h-11 w-auto max-w-[155px] object-contain"
           />
         </Link>
