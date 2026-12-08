@@ -1,3 +1,4 @@
+import { CartaoNotificacoesAparelho } from "@/components/AppPWA";
 import {
   createFileRoute,
   Link,
@@ -411,6 +412,10 @@ function NotificationsPage() {
             </button>
           )}
         </div>
+      </div>
+
+      <div className="mb-6">
+        <CartaoNotificacoesAparelho />
       </div>
 
       <section className="grid gap-4 sm:grid-cols-3">

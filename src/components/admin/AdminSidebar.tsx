@@ -11,6 +11,7 @@ import {
   Inbox,
   Loader2,
   LogOut,
+  Megaphone,
   Menu,
   Shield,
   Users,
@@ -29,7 +30,6 @@ import {
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
-import logoCasaDosBrutos from "@/assets/logo.png";
 import {
   getUnreadNotificationCount,
 } from "@/lib/notifications.functions";
@@ -68,6 +68,11 @@ const ADMIN_NAV_BASE: AdminNavItem[] = [
     to: "/admin/solicitacoes",
     label: "Solicitações",
     icon: Inbox,
+  },
+  {
+    to: "/admin/ofertas",
+    label: "Ofertas",
+    icon: Megaphone,
   },
   {
     to: "/admin/logs",
@@ -186,25 +191,6 @@ export function AdminSidebar({
   return (
     <aside className="flex h-full w-72 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
       {/* Logo */}
-      <div className="flex min-h-24 items-center justify-center border-b border-sidebar-border px-5 py-4">
-        <Link
-          to="/admin"
-          onClick={
-            onNavigate
-          }
-          aria-label="Ir para o painel administrativo"
-          className="flex items-center justify-center transition hover:opacity-85"
-        >
-          <img
-            src={
-              logoCasaDosBrutos
-            }
-            alt="Casa dos Brutos"
-            className="h-16 w-auto max-w-[190px] object-contain"
-          />
-        </Link>
-      </div>
-
       {/* Identificação do administrador */}
       <div className="px-3 py-4">
         <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3">
@@ -419,19 +405,7 @@ export function AdminMobileTopbar() {
   return (
     <>
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur-xl lg:hidden">
-        <Link
-          to="/admin"
-          aria-label="Ir para o painel administrativo"
-          className="flex items-center"
-        >
-          <img
-            src={
-              logoCasaDosBrutos
-            }
-            alt="Casa dos Brutos"
-            className="h-11 w-auto max-w-[155px] object-contain"
-          />
-        </Link>
+        <span aria-hidden="true" />
 
         <button
           type="button"

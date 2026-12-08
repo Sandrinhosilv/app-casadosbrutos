@@ -37,7 +37,8 @@ type DownloadFailureReason =
   | "inactive_subscription"
   | "expired_subscription"
   | "not_found"
-  | "file_not_ready";
+  | "file_not_ready"
+  | "plan_restricted";
 
 type DownloadResult =
   | {
@@ -785,6 +786,19 @@ function handleDownloadFailure(
     case "expired_subscription":
       toast.error(
         "Sua assinatura expirou. Renove para continuar baixando.",
+      );
+
+      navigate({
+        to: "/assinatura",
+      });
+
+      return;
+
+    case "plan_restricted":
+      // Plano Básico abre só Honda e Yamaha: leva para o upgrade
+      toast.error(
+        "Seu plano Básico não inclui esta montadora. Faça upgrade para o Premium e libere todas as montadoras.",
+        { duration: 7000 },
       );
 
       navigate({

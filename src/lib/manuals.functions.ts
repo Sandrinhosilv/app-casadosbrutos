@@ -795,6 +795,40 @@ export const getManualDownloadUrl =
             };
           }
 
+          // Plano Básico: só abre manuais das montadoras do plano (Honda e Yamaha)
+          const {
+            planoDoUsuario,
+            marcaDoManual,
+            planoLiberaMarca,
+          } = await import(
+            "@/lib/planos.server"
+          );
+          const plano =
+            await planoDoUsuario(
+              context.userId,
+            );
+          if (plano.marcasPermitidas) {
+            const marca =
+              await marcaDoManual(
+                data.manualId,
+              );
+            if (
+              !planoLiberaMarca(
+                plano,
+                marca?.slug,
+              )
+            ) {
+              return {
+                ok: false as const,
+                reason:
+                  "plan_restricted" as const,
+                plan: plano.nome,
+                brand:
+                  marca?.nome ?? null,
+              };
+            }
+          }
+
           const {
             supabaseAdmin,
           } = await import(

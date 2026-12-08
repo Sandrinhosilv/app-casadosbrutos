@@ -469,6 +469,15 @@ export const createAdminManual = createServerFn({
       );
     }
 
+    // material novo: avisa todos os usuários com o app instalado
+    const { enviarParaTodos } = await import("@/lib/push.server");
+    await enviarParaTodos({
+      title: "📚 Material novo no Casa dos Brutos",
+      body: result.data.title,
+      url: `/manuais/${result.data.id}`,
+      tag: "material-novo",
+    });
+
     return {
       ok: true,
       manual: result.data,

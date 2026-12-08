@@ -47,7 +47,7 @@ function BrandDetail() {
             params={{ slug: m.slug }}
             className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-4 transition hover:border-primary/40 hover:bg-card/80"
           >
-            <div className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary">
+            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
               <BookOpen className="h-4 w-4" />
             </div>
             <div className="min-w-0">

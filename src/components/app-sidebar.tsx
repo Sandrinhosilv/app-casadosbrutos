@@ -6,6 +6,7 @@
 import {
   Bell,
   CreditCard,
+  Crown,
   Heart,
   History,
   LayoutDashboard,
@@ -14,6 +15,7 @@ import {
   Loader2,
   LogOut,
   Menu,
+  MessageCircle,
   MessageSquarePlus,
   Search,
   Shield,
@@ -33,7 +35,6 @@ import {
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
-import logoCasaDosBrutos from "@/assets/logo.png";
 import { checkIsAdmin } from "@/lib/admin";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -86,14 +87,18 @@ const NAV: NavItemConfig[] = [
     to: "/minhas-solicitacoes",
     label: "Minhas solicitações",
     icon: ListChecks,
+  },  {
+    to: "/grupo-whatsapp",
+    label: "Grupo do WhatsApp",
+    icon: MessageCircle,
   },
 ];
 
 const FOOTER: NavItemConfig[] = [
   {
     to: "/assinatura",
-    label: "Minha assinatura",
-    icon: CreditCard,
+    label: "Upgrade Premium",
+    icon: Crown,
   },
   {
     to: "/perfil",
@@ -273,22 +278,6 @@ export function AppSidebar({
           : "w-64"
       }`}
     >
-      {/* Logo */}
-      <div className="flex min-h-24 items-center justify-center border-b border-sidebar-border px-4 py-4">
-        <Link
-          to="/dashboard"
-          onClick={onNavigate}
-          className="flex items-center justify-center transition hover:opacity-85"
-          aria-label="Ir para o dashboard"
-        >
-          <img
-            src={logoCasaDosBrutos}
-            alt="Casa dos Brutos"
-            className="h-16 w-auto max-w-[190px] object-contain"
-          />
-        </Link>
-      </div>
-
       {/* Navegação principal */}
       <nav
         className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4"
@@ -516,17 +505,7 @@ export function MobileTopbar() {
   return (
     <>
       <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur-xl md:hidden">
-        <Link
-          to="/dashboard"
-          className="flex min-w-0 items-center"
-          aria-label="Ir para o dashboard"
-        >
-          <img
-            src={logoCasaDosBrutos}
-            alt="Casa dos Brutos"
-            className="h-11 w-auto max-w-[150px] object-contain"
-          />
-        </Link>
+        <span aria-hidden="true" />
 
         <button
           type="button"

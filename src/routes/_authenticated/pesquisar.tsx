@@ -21,32 +21,30 @@ import {
 import { searchLibrary } from "@/lib/manuals.functions";
 
 const SUGGESTIONS = [
-  "Fiat Uno",
-  "Fiat Strada",
-  "Volkswagen Gol",
-  "Volkswagen Polo",
-  "Chevrolet Onix",
-  "Toyota Corolla",
-  "Honda Civic",
-  "Toyota Hilux",
-  "Ford Ranger",
-  "Chevrolet S10",
-  "Volvo FH",
-  "Scania R440",
-  "Mercedes-Benz Actros",
-  "Volkswagen Constellation",
-  "Ford Cargo",
-  "Iveco S-Way",
-  "John Deere 6110J",
-  "Massey Ferguson 290",
-  "New Holland TL75",
-  "Valtra BH180",
-  "CAT 320",
-  "Komatsu PC200",
-  "JCB 3CX",
-  "CAT 140K",
-  "Cummins ISB",
-  "Perkins 1104",
+  "CG 160",
+  "Titan",
+  "Fan",
+  "Biz",
+  "Pop 110",
+  "XRE 300",
+  "CB 500X",
+  "Hornet",
+  "Twister",
+  "Fazer 250",
+  "Factor",
+  "Lander",
+  "XTZ",
+  "MT-03",
+  "MT-07",
+  "NMAX",
+  "PCX",
+  "Ninja 400",
+  "Z900",
+  "Hayabusa",
+  "GSX-R1000",
+  "Tiger 900",
+  "Panigale",
+  "BMW GS",
 ];
 
 export const Route = createFileRoute(
@@ -152,7 +150,7 @@ function SearchPage() {
                   .value,
               )
             }
-            placeholder="Ex.: Corolla, Volvo FH, CAT 320..."
+            placeholder="Ex.: XRE 300 injeção, MT-07 2020..."
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground sm:text-base"
           />
 

@@ -19,6 +19,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedAssinaturaRouteImport } from './routes/_authenticated/assinatura'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFavoritosRouteImport } from './routes/_authenticated/favoritos'
+import { Route as AuthenticatedGrupoWhatsappRouteImport } from './routes/_authenticated/grupo-whatsapp'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as AuthenticatedMinhasSolicitacoesRouteImport } from './routes/_authenticated/minhas-solicitacoes'
 import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authenticated/notificacoes'
@@ -29,12 +30,14 @@ import { Route as AuthenticatedSuporteRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminLogsRouteImport } from './routes/_authenticated/admin.logs'
 import { Route as AuthenticatedAdminManuaisRouteImport } from './routes/_authenticated/admin.manuais'
+import { Route as AuthenticatedAdminOfertasRouteImport } from './routes/_authenticated/admin.ofertas'
 import { Route as AuthenticatedAdminSolicitacoesRouteImport } from './routes/_authenticated/admin.solicitacoes'
 import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin.usuarios'
 import { Route as AuthenticatedManuaisIdRouteImport } from './routes/_authenticated/manuais.$id'
 import { Route as AuthenticatedMarcasIndexRouteImport } from './routes/_authenticated/marcas.index'
 import { Route as AuthenticatedMarcasSlugRouteImport } from './routes/_authenticated/marcas.$slug'
 import { Route as AuthenticatedModelosSlugRouteImport } from './routes/_authenticated/modelos.$slug'
+import { Route as ApiPublicPushEventosRouteImport } from './routes/api/public/push-eventos'
 import { Route as ApiInternalNotificationsNewUserRouteImport } from './routes/api/internal/notifications/new-user'
 import { Route as ApiPublicDownloadsManualIdRouteImport } from './routes/api/public/downloads.$manualId'
 import { Route as ApiPublicWebhooksIndexRouteImport } from './routes/api/public/webhooks/index'
@@ -88,6 +91,12 @@ const AuthenticatedFavoritosRoute = AuthenticatedFavoritosRouteImport.update({
   path: '/favoritos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGrupoWhatsappRoute =
+  AuthenticatedGrupoWhatsappRouteImport.update({
+    id: '/grupo-whatsapp',
+    path: '/grupo-whatsapp',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedHistoricoRoute = AuthenticatedHistoricoRouteImport.update({
   id: '/historico',
   path: '/historico',
@@ -142,6 +151,12 @@ const AuthenticatedAdminManuaisRoute =
     path: '/manuais',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminOfertasRoute =
+  AuthenticatedAdminOfertasRouteImport.update({
+    id: '/ofertas',
+    path: '/ofertas',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminSolicitacoesRoute =
   AuthenticatedAdminSolicitacoesRouteImport.update({
     id: '/solicitacoes',
@@ -176,6 +191,11 @@ const AuthenticatedModelosSlugRoute =
     path: '/modelos/$slug',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicPushEventosRoute = ApiPublicPushEventosRouteImport.update({
+  id: '/api/public/push-eventos',
+  path: '/api/public/push-eventos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInternalNotificationsNewUserRoute =
   ApiInternalNotificationsNewUserRouteImport.update({
     id: '/api/internal/notifications/new-user',
@@ -204,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/assinatura': typeof AuthenticatedAssinaturaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/favoritos': typeof AuthenticatedFavoritosRoute
+  '/grupo-whatsapp': typeof AuthenticatedGrupoWhatsappRoute
   '/historico': typeof AuthenticatedHistoricoRoute
   '/minhas-solicitacoes': typeof AuthenticatedMinhasSolicitacoesRoute
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
@@ -213,11 +234,13 @@ export interface FileRoutesByFullPath {
   '/suporte': typeof AuthenticatedSuporteRoute
   '/admin/logs': typeof AuthenticatedAdminLogsRoute
   '/admin/manuais': typeof AuthenticatedAdminManuaisRoute
+  '/admin/ofertas': typeof AuthenticatedAdminOfertasRoute
   '/admin/solicitacoes': typeof AuthenticatedAdminSolicitacoesRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/manuais/$id': typeof AuthenticatedManuaisIdRoute
   '/marcas/$slug': typeof AuthenticatedMarcasSlugRoute
   '/modelos/$slug': typeof AuthenticatedModelosSlugRoute
+  '/api/public/push-eventos': typeof ApiPublicPushEventosRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/marcas/': typeof AuthenticatedMarcasIndexRoute
   '/api/internal/notifications/new-user': typeof ApiInternalNotificationsNewUserRoute
@@ -233,6 +256,7 @@ export interface FileRoutesByTo {
   '/assinatura': typeof AuthenticatedAssinaturaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/favoritos': typeof AuthenticatedFavoritosRoute
+  '/grupo-whatsapp': typeof AuthenticatedGrupoWhatsappRoute
   '/historico': typeof AuthenticatedHistoricoRoute
   '/minhas-solicitacoes': typeof AuthenticatedMinhasSolicitacoesRoute
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
@@ -242,11 +266,13 @@ export interface FileRoutesByTo {
   '/suporte': typeof AuthenticatedSuporteRoute
   '/admin/logs': typeof AuthenticatedAdminLogsRoute
   '/admin/manuais': typeof AuthenticatedAdminManuaisRoute
+  '/admin/ofertas': typeof AuthenticatedAdminOfertasRoute
   '/admin/solicitacoes': typeof AuthenticatedAdminSolicitacoesRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/manuais/$id': typeof AuthenticatedManuaisIdRoute
   '/marcas/$slug': typeof AuthenticatedMarcasSlugRoute
   '/modelos/$slug': typeof AuthenticatedModelosSlugRoute
+  '/api/public/push-eventos': typeof ApiPublicPushEventosRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/marcas': typeof AuthenticatedMarcasIndexRoute
   '/api/internal/notifications/new-user': typeof ApiInternalNotificationsNewUserRoute
@@ -265,6 +291,7 @@ export interface FileRoutesById {
   '/_authenticated/assinatura': typeof AuthenticatedAssinaturaRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/favoritos': typeof AuthenticatedFavoritosRoute
+  '/_authenticated/grupo-whatsapp': typeof AuthenticatedGrupoWhatsappRoute
   '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
   '/_authenticated/minhas-solicitacoes': typeof AuthenticatedMinhasSolicitacoesRoute
   '/_authenticated/notificacoes': typeof AuthenticatedNotificacoesRoute
@@ -274,11 +301,13 @@ export interface FileRoutesById {
   '/_authenticated/suporte': typeof AuthenticatedSuporteRoute
   '/_authenticated/admin/logs': typeof AuthenticatedAdminLogsRoute
   '/_authenticated/admin/manuais': typeof AuthenticatedAdminManuaisRoute
+  '/_authenticated/admin/ofertas': typeof AuthenticatedAdminOfertasRoute
   '/_authenticated/admin/solicitacoes': typeof AuthenticatedAdminSolicitacoesRoute
   '/_authenticated/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/_authenticated/manuais/$id': typeof AuthenticatedManuaisIdRoute
   '/_authenticated/marcas/$slug': typeof AuthenticatedMarcasSlugRoute
   '/_authenticated/modelos/$slug': typeof AuthenticatedModelosSlugRoute
+  '/api/public/push-eventos': typeof ApiPublicPushEventosRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/marcas/': typeof AuthenticatedMarcasIndexRoute
   '/api/internal/notifications/new-user': typeof ApiInternalNotificationsNewUserRoute
@@ -297,6 +326,7 @@ export interface FileRouteTypes {
     | '/assinatura'
     | '/dashboard'
     | '/favoritos'
+    | '/grupo-whatsapp'
     | '/historico'
     | '/minhas-solicitacoes'
     | '/notificacoes'
@@ -306,11 +336,13 @@ export interface FileRouteTypes {
     | '/suporte'
     | '/admin/logs'
     | '/admin/manuais'
+    | '/admin/ofertas'
     | '/admin/solicitacoes'
     | '/admin/usuarios'
     | '/manuais/$id'
     | '/marcas/$slug'
     | '/modelos/$slug'
+    | '/api/public/push-eventos'
     | '/admin/'
     | '/marcas/'
     | '/api/internal/notifications/new-user'
@@ -326,6 +358,7 @@ export interface FileRouteTypes {
     | '/assinatura'
     | '/dashboard'
     | '/favoritos'
+    | '/grupo-whatsapp'
     | '/historico'
     | '/minhas-solicitacoes'
     | '/notificacoes'
@@ -335,11 +368,13 @@ export interface FileRouteTypes {
     | '/suporte'
     | '/admin/logs'
     | '/admin/manuais'
+    | '/admin/ofertas'
     | '/admin/solicitacoes'
     | '/admin/usuarios'
     | '/manuais/$id'
     | '/marcas/$slug'
     | '/modelos/$slug'
+    | '/api/public/push-eventos'
     | '/admin'
     | '/marcas'
     | '/api/internal/notifications/new-user'
@@ -357,6 +392,7 @@ export interface FileRouteTypes {
     | '/_authenticated/assinatura'
     | '/_authenticated/dashboard'
     | '/_authenticated/favoritos'
+    | '/_authenticated/grupo-whatsapp'
     | '/_authenticated/historico'
     | '/_authenticated/minhas-solicitacoes'
     | '/_authenticated/notificacoes'
@@ -366,11 +402,13 @@ export interface FileRouteTypes {
     | '/_authenticated/suporte'
     | '/_authenticated/admin/logs'
     | '/_authenticated/admin/manuais'
+    | '/_authenticated/admin/ofertas'
     | '/_authenticated/admin/solicitacoes'
     | '/_authenticated/admin/usuarios'
     | '/_authenticated/manuais/$id'
     | '/_authenticated/marcas/$slug'
     | '/_authenticated/modelos/$slug'
+    | '/api/public/push-eventos'
     | '/_authenticated/admin/'
     | '/_authenticated/marcas/'
     | '/api/internal/notifications/new-user'
@@ -385,6 +423,7 @@ export interface RootRouteChildren {
   PlanosRoute: typeof PlanosRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiPublicPushEventosRoute: typeof ApiPublicPushEventosRoute
   ApiInternalNotificationsNewUserRoute: typeof ApiInternalNotificationsNewUserRoute
   ApiPublicDownloadsManualIdRoute: typeof ApiPublicDownloadsManualIdRoute
   ApiPublicWebhooksIndexRoute: typeof ApiPublicWebhooksIndexRoute
@@ -462,6 +501,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFavoritosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/grupo-whatsapp': {
+      id: '/_authenticated/grupo-whatsapp'
+      path: '/grupo-whatsapp'
+      fullPath: '/grupo-whatsapp'
+      preLoaderRoute: typeof AuthenticatedGrupoWhatsappRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/historico': {
       id: '/_authenticated/historico'
       path: '/historico'
@@ -532,6 +578,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminManuaisRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/ofertas': {
+      id: '/_authenticated/admin/ofertas'
+      path: '/ofertas'
+      fullPath: '/admin/ofertas'
+      preLoaderRoute: typeof AuthenticatedAdminOfertasRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/solicitacoes': {
       id: '/_authenticated/admin/solicitacoes'
       path: '/solicitacoes'
@@ -574,6 +627,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedModelosSlugRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/push-eventos': {
+      id: '/api/public/push-eventos'
+      path: '/api/public/push-eventos'
+      fullPath: '/api/public/push-eventos'
+      preLoaderRoute: typeof ApiPublicPushEventosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/internal/notifications/new-user': {
       id: '/api/internal/notifications/new-user'
       path: '/api/internal/notifications/new-user'
@@ -601,6 +661,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminLogsRoute: typeof AuthenticatedAdminLogsRoute
   AuthenticatedAdminManuaisRoute: typeof AuthenticatedAdminManuaisRoute
+  AuthenticatedAdminOfertasRoute: typeof AuthenticatedAdminOfertasRoute
   AuthenticatedAdminSolicitacoesRoute: typeof AuthenticatedAdminSolicitacoesRoute
   AuthenticatedAdminUsuariosRoute: typeof AuthenticatedAdminUsuariosRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -609,6 +670,7 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminLogsRoute: AuthenticatedAdminLogsRoute,
   AuthenticatedAdminManuaisRoute: AuthenticatedAdminManuaisRoute,
+  AuthenticatedAdminOfertasRoute: AuthenticatedAdminOfertasRoute,
   AuthenticatedAdminSolicitacoesRoute: AuthenticatedAdminSolicitacoesRoute,
   AuthenticatedAdminUsuariosRoute: AuthenticatedAdminUsuariosRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
@@ -622,6 +684,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAssinaturaRoute: typeof AuthenticatedAssinaturaRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFavoritosRoute: typeof AuthenticatedFavoritosRoute
+  AuthenticatedGrupoWhatsappRoute: typeof AuthenticatedGrupoWhatsappRoute
   AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
   AuthenticatedMinhasSolicitacoesRoute: typeof AuthenticatedMinhasSolicitacoesRoute
   AuthenticatedNotificacoesRoute: typeof AuthenticatedNotificacoesRoute
@@ -640,6 +703,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAssinaturaRoute: AuthenticatedAssinaturaRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFavoritosRoute: AuthenticatedFavoritosRoute,
+  AuthenticatedGrupoWhatsappRoute: AuthenticatedGrupoWhatsappRoute,
   AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
   AuthenticatedMinhasSolicitacoesRoute: AuthenticatedMinhasSolicitacoesRoute,
   AuthenticatedNotificacoesRoute: AuthenticatedNotificacoesRoute,
@@ -663,6 +727,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlanosRoute: PlanosRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiPublicPushEventosRoute: ApiPublicPushEventosRoute,
   ApiInternalNotificationsNewUserRoute: ApiInternalNotificationsNewUserRoute,
   ApiPublicDownloadsManualIdRoute: ApiPublicDownloadsManualIdRoute,
   ApiPublicWebhooksIndexRoute: ApiPublicWebhooksIndexRoute,

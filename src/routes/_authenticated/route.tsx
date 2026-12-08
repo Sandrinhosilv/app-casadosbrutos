@@ -10,6 +10,8 @@ import {
   AppSidebar,
   MobileTopbar,
 } from "@/components/app-sidebar";
+import { OfferPopup } from "@/components/offers/OfferPopup";
+import { AvisoAppENotificacoes } from "@/components/AppPWA";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -84,9 +86,12 @@ function AuthenticatedLayout() {
         <MobileTopbar />
 
         <main className="min-w-0 flex-1">
+          <AvisoAppENotificacoes />
           <Outlet />
         </main>
       </div>
+
+      <OfferPopup />
     </div>
   );
 }

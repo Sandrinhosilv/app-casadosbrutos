@@ -1796,6 +1796,20 @@ async function finalizeJob(
     "Erro ao concluir sincronização",
   );
 
+  // material novo: um aviso só por sincronização, para todos os usuários com o app instalado
+  if (totals.imported > 0) {
+    const { enviarParaTodos } = await import("@/lib/push.server");
+    await enviarParaTodos({
+      title: "📚 Material novo no Casa dos Brutos",
+      body:
+        totals.imported === 1
+          ? "Chegou 1 manual novo. Toque para ver."
+          : `Chegaram ${totals.imported} manuais novos. Toque para ver.`,
+      url: "/marcas",
+      tag: "material-novo",
+    });
+  }
+
   return result.data;
 }
 

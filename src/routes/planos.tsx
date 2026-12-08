@@ -18,29 +18,30 @@ import {
 } from "@/components/PixelTracker";
 
 type SubscriptionPlan = {
-  id: "mensal" | "trimestral" | "anual";
+  id: "basico" | "premium";
   name: string;
+  subtitle: string;
   description: string;
   price: string;
   priceValue: number;
-  priceDetail: string;
-  billingPeriod: string;
-  billingMonths: number;
+  oldPrice: string;
   badge?: string;
   highlighted?: boolean;
+  items: string[];
   checkoutUrl: string;
+  utm: Record<string, string>;
 };
 
 export const Route = createFileRoute("/planos")({
   head: () => ({
     meta: [
       {
-        title: "Pagamento único — Casa dos Brutos",
+        title: "Pacotes — Casa dos Brutos",
       },
       {
         name: "description",
         content:
-          "Escolha seu acesso à Casa dos Brutos e tenha acesso vitalício à biblioteca completa de informações técnicas automotivas.",
+          "Escolha o Pacote Básico ou o Premium do Casa dos Brutos. Pagamento único e acesso imediato.",
       },
     ],
   }),
@@ -48,55 +49,54 @@ export const Route = createFileRoute("/planos")({
   component: Subscription,
 });
 
-const BENEFITS = [
-  "Biblioteca completa de manuais",
-  "Atualizações frequentes",
-  "Downloads ilimitados",
-  "Pesquisa inteligente",
-  "Favoritos e histórico",
-  "Suporte prioritário",
-];
-
+// Mesmos links e valores da página de vendas da Casa dos Brutos (CASA DOS BRUTOS - PV, OfferSection.tsx)
 const PLANS: SubscriptionPlan[] = [
   {
-    id: "mensal",
-    name: "Plano Mensal",
-    description: "Acesso completo com cobrança mensal.",
-    price: "R$ 39,90",
-    priceValue: 39.9,
-    priceDetail: "por mês",
-    billingPeriod: "1 mês de acesso",
-    billingMonths: 1,
-    checkoutUrl:
-      import.meta.env.VITE_LOWIFY_CHECKOUT_MENSAL ?? "",
+    id: "basico",
+    name: "Acesso Básico",
+    subtitle: "Mais de 100 mil informações técnicas",
+    description: "Montadoras do plano Básico",
+    price: "R$ 29,90",
+    priceValue: 29.9,
+    oldPrice: "De R$ 97,00",
+    items: [
+      "Mais de 100 mil informações técnicas",
+      "Montadoras do plano Básico",
+      "Acesso ao grupo exclusivo do Telegram",
+      "Pagamento único",
+    ],
+    checkoutUrl: "https://pay.coyotepay.app/M3G3Q5VNWC",
+    utm: {
+      utm_source: "casa-dos-brutos",
+      utm_medium: "acesso-basico",
+      utm_campaign: "basico-app",
+      utm_content: "basico-29-90",
+    },
   },
   {
-    id: "trimestral",
-    name: "Plano Trimestral",
-    description: "Economize escolhendo três meses de acesso.",
-    price: "R$ 89,90",
-    priceValue: 89.9,
-    priceDetail: "a cada 3 meses",
-    billingPeriod: "3 meses de acesso",
-    billingMonths: 3,
-    badge: "Mais escolhido",
+    id: "premium",
+    name: "Acesso Premium",
+    subtitle: "Acesso completo",
+    description: "Todas as montadoras · downloads ilimitados",
+    price: "R$ 57,00",
+    priceValue: 57.0,
+    oldPrice: "De R$ 197,00",
+    badge: "Acesso completo",
     highlighted: true,
-    checkoutUrl:
-      import.meta.env.VITE_LOWIFY_CHECKOUT_TRIMESTRAL ?? "",
-  },
-  {
-    id: "anual",
-    name: "Plano Anual",
-    description:
-      "O melhor custo-benefício para acesso contínuo.",
-    price: "R$ 297,00",
-    priceValue: 297,
-    priceDetail: "por ano",
-    billingPeriod: "1 ano de acesso",
-    billingMonths: 12,
-    badge: "Maior economia",
-    checkoutUrl:
-      import.meta.env.VITE_LOWIFY_CHECKOUT_ANUAL ?? "",
+    items: [
+      "Tudo do acesso Básico",
+      "Todas as montadoras da biblioteca",
+      "Grupo exclusivo no WhatsApp",
+      "Acesso à plataforma online",
+      "Downloads ilimitados",
+    ],
+    checkoutUrl: "https://pay.coyotepay.app/M3G3Q5VNWC?off=wndcugkv",
+    utm: {
+      utm_source: "casa-dos-brutos",
+      utm_medium: "acesso-premium",
+      utm_campaign: "premium-app",
+      utm_content: "premium-57-00",
+    },
   },
 ];
 
@@ -139,19 +139,19 @@ function Subscription() {
     pageViewTrackedRef.current = true;
 
     void trackMetaEvent("ViewContent", {
-      content_name: "Página pública de assinatura",
-      content_category: "Assinatura",
+      content_name: "Página de pacotes",
+      content_category: "Pacotes Casa dos Brutos",
       content_type: "product_group",
       content_ids: PLANS.map((plan) => plan.id),
       currency: "BRL",
-      page_type: "public_subscription",
+      page_type: "public_plans",
     });
   }, []);
 
   async function handleCheckout(plan: SubscriptionPlan) {
     if (!plan.checkoutUrl) {
       console.error(
-        `[Assinatura pública] Checkout do plano ${plan.id} não configurado.`,
+        `[Pacotes] Checkout do plano ${plan.id} não configurado.`,
       );
 
       toast.error(
@@ -169,23 +169,21 @@ function Subscription() {
 
       await trackMetaEvent("InitiateCheckout", {
         content_name: plan.name,
-        content_category: "Assinatura Casa dos Brutos",
+        content_category: "Pacotes Casa dos Brutos",
         content_type: "product",
         content_ids: [plan.id],
         value: plan.priceValue,
         currency: "BRL",
         plan_id: plan.id,
-        billing_period: plan.billingPeriod,
-        billing_months: plan.billingMonths,
-        gateway: "lowify",
-        source_page: "public_subscription",
+        gateway: "coyotepay",
+        source_page: "public_plans",
         checkout_url: sanitizeCheckoutUrl(checkoutUrl),
       });
 
       window.location.assign(checkoutUrl);
     } catch (error) {
       console.error(
-        "[Assinatura pública] Erro ao abrir checkout:",
+        "[Pacotes] Erro ao abrir checkout:",
         error,
       );
 
@@ -209,13 +207,12 @@ function Subscription() {
           </h1>
 
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
-            Compre uma vez e tenha acesso vitalício à biblioteca
-            completa de manuais, diagramas, catálogos e
-            materiais técnicos.
+            Pagamento único e acesso imediato. Comece pelo Básico
+            ou libere todas as montadoras com o Premium.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-5 lg:grid-cols-3">
+        <div className="mx-auto mt-10 grid max-w-4xl gap-5 md:grid-cols-2">
           {PLANS.map((plan, index) => (
             <motion.article
               key={plan.id}
@@ -243,42 +240,46 @@ function Subscription() {
                 </div>
               )}
 
-              <div className="min-w-0 pr-24">
+              <div className="min-w-0 pr-28">
                 <p className="truncate text-xs uppercase tracking-wider text-primary">
-                  {plan.billingPeriod}
+                  {plan.subtitle}
                 </p>
 
-                <h2 className="mt-2 truncate text-2xl font-semibold">
+                <h2 className="mt-2 text-2xl font-semibold">
                   {plan.name}
                 </h2>
               </div>
 
-              <p className="mt-3 min-h-10 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 {plan.description}
               </p>
 
               <div className="mt-6">
+                <p className="text-sm text-muted-foreground line-through">
+                  {plan.oldPrice}
+                </p>
+
                 <p className="text-4xl font-bold tracking-tight">
                   {plan.price}
                 </p>
 
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {plan.priceDetail}
+                  Pagamento único · acesso imediato
                 </p>
               </div>
 
-              <ul className="mt-7 space-y-3">
-                {BENEFITS.map((benefit) => (
+              <ul className="mt-7 flex-1 space-y-3">
+                {plan.items.map((item) => (
                   <li
-                    key={benefit}
+                    key={item}
                     className="flex items-start gap-3 text-sm"
                   >
                     <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
                       <Check className="h-3 w-3" />
                     </span>
 
-                    <span className="text-muted-foreground">
-                      {benefit}
+                    <span className="min-w-0 text-muted-foreground">
+                      {item}
                     </span>
                   </li>
                 ))}
@@ -295,7 +296,7 @@ function Subscription() {
                     : "border border-border bg-background text-foreground hover:border-primary/40 hover:bg-primary/5"
                 }`}
               >
-                Escolher plano
+                Quero o {plan.id === "premium" ? "Premium" : "Básico"}
                 <ExternalLink className="h-4 w-4" />
               </button>
             </motion.article>
@@ -308,12 +309,12 @@ function Subscription() {
 
             <div>
               <p className="text-sm font-medium">
-                Pagamento seguro pela Lowify
+                Pagamento seguro pela Coyote Pay
               </p>
 
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Após a confirmação do pagamento, o sistema cria seu acesso
-                e libera sua assinatura automaticamente.
+                Pix ou cartão. Após a confirmação do pagamento, o sistema
+                cria seu acesso e libera o pacote automaticamente.
               </p>
             </div>
           </div>
@@ -369,32 +370,30 @@ function buildCheckoutUrl(
     }
   }
 
-  if (!url.searchParams.has("utm_source")) {
-    url.searchParams.set("utm_source", "manual-stock");
+  for (const [key, value] of Object.entries(plan.utm)) {
+    if (!url.searchParams.get(key)) {
+      url.searchParams.set(key, value);
+    }
   }
 
-  if (!url.searchParams.has("utm_medium")) {
-    url.searchParams.set("utm_medium", "assinatura");
-  }
+  const fbp = readCookie("_fbp");
+  const fbc = readCookie("_fbc");
 
-  if (!url.searchParams.has("utm_campaign")) {
+  if (fbp) url.searchParams.set("fbp", fbp);
+  if (fbc) url.searchParams.set("fbc", fbc);
+
+  const source = url.searchParams.get("utm_source");
+
+  if (source) {
     url.searchParams.set(
-      "utm_campaign",
-      `checkout-${plan.id}`,
+      "sck",
+      [
+        source,
+        url.searchParams.get("utm_medium") || "",
+        url.searchParams.get("utm_campaign") || "",
+      ].join("|"),
     );
   }
-
-  if (!url.searchParams.has("utm_content")) {
-    url.searchParams.set("utm_content", plan.id);
-  }
-
-  url.searchParams.set("plan", plan.id);
-  url.searchParams.set("plan_name", plan.name);
-  url.searchParams.set(
-    "plan_value",
-    String(plan.priceValue),
-  );
-  url.searchParams.set("currency", "BRL");
 
   return url.toString();
 }
@@ -448,6 +447,18 @@ function getPixelAttributionValue(
     default:
       return null;
   }
+}
+
+function readCookie(name: string): string | null {
+  if (typeof document === "undefined") {
+    return null;
+  }
+
+  const match = document.cookie.match(
+    new RegExp(`(?:^|; )${name}=([^;]*)`),
+  );
+
+  return match ? decodeURIComponent(match[1]) : null;
 }
 
 function readStoredTrackingValue(

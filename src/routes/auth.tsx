@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import logoCasaDosBrutos from "@/assets/logo.png";
+import logoManualstock from "@/assets/logo.png";
 import { supabase } from "@/integrations/supabase/client";
 import {
   notifyNewUserServer,
@@ -73,8 +73,9 @@ function AuthPage() {
     );
 
   const [mode, setMode] =
+    // cadastro pela tela de login desativado: a conta é criada na compra (ou pelo admin)
     useState<Mode>(
-      initialMode ?? "login",
+      initialMode && initialMode !== "signup" ? initialMode : "login",
     );
 
   const [email, setEmail] =
@@ -115,7 +116,7 @@ function AuthPage() {
 
   async function redirectByRole(
     userId: string,
-  ) {
+  ): Promise<boolean> {
     const {
       data: roleData,
       error: roleError,
@@ -142,13 +143,40 @@ function AuthPage() {
         replace: true,
       });
 
-      return;
+      return true;
+    }
+
+    // Conta com acesso cancelado/expirado: o painel a mandaria para /planos e
+    // a pessoa ficaria presa nessa conta. Sai dela aqui e explica o motivo.
+    const { data: subscriptionData } = await supabase
+      .from("subscriptions")
+      .select("status")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (
+      subscriptionData?.status === "cancelled" ||
+      subscriptionData?.status === "expired"
+    ) {
+      const { data: userData } = await supabase.auth.getUser();
+      await supabase.auth.signOut();
+
+      toast.error(
+        `O acesso da conta ${userData.user?.email ?? ""} está ${
+          subscriptionData.status === "expired" ? "expirado" : "cancelado"
+        }. Entre com outra conta ou escolha um pacote.`,
+        { duration: 10000 },
+      );
+
+      return false;
     }
 
     await navigate({
       to: "/dashboard",
       replace: true,
     });
+
+    return true;
   }
 
   useEffect(() => {
@@ -247,13 +275,15 @@ function AuthPage() {
           );
         }
 
-        toast.success(
-          "Bem-vindo de volta!",
-        );
-
-        await redirectByRole(
-          loginData.user.id,
-        );
+        if (
+          await redirectByRole(
+            loginData.user.id,
+          )
+        ) {
+          toast.success(
+            "Bem-vindo de volta!",
+          );
+        }
 
         return;
       }
@@ -631,18 +661,6 @@ function AuthPage() {
                       Esqueci minha senha
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        changeMode(
-                          "signup",
-                        )
-                      }
-                      disabled={loading}
-                      className="font-medium text-primary transition hover:opacity-80 disabled:opacity-50"
-                    >
-                      Registrar-se
-                    </button>
                   </>
                 )}
 
@@ -705,7 +723,7 @@ function BrandLogo({
     <div className="mb-8 flex justify-center">
       {!failed ? (
         <img
-          src={logoCasaDosBrutos}
+          src={logoManualstock}
           alt="Casa dos Brutos"
           className="h-24 w-auto object-contain"
           onError={onError}

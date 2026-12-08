@@ -17,12 +17,6 @@ type PaymentStatus =
   | "chargeback"
   | "failed";
 
-type PaymentGateway =
-  | "coyote"
-  | "lowify"
-  | "hubla"
-  | "lastlink";
-
 type BuyerProfile = {
   id: string;
   email: string | null;
@@ -314,6 +308,14 @@ export const Route = createFileRoute(
          */
 
         if (isCoyotePayPayload(payload)) {
+          // upgrade Premium feito dentro do app: tratado à parte (não é uma compra nova do produto)
+          const objUpgrade = (payload as any)?.data?.object;
+          if (objUpgrade?.metadata?.manualstock_upgrade_user) {
+            const { tratarWebhookUpgrade } = await import("@/lib/upgrade.server");
+            await tratarWebhookUpgrade(String((payload as any)?.type ?? ""), objUpgrade);
+            return new Response("ok upgrade", { status: 200 });
+          }
+
           const coyotePayload = adaptCoyotePayPayload(payload);
 
           if (!coyotePayload) {
@@ -337,6 +339,9 @@ export const Route = createFileRoute(
          * ======================================================
          */
 
+        const isCoyotePay =
+          payload?.__source === "coyote";
+
         const normalizedWebhook =
           parseUnifiedWebhookPayload(payload);
 
@@ -345,12 +350,6 @@ export const Route = createFileRoute(
           payload?.event?.subscription ||
           payload?.event?.invoice,
         );
-        const gateway = detectPaymentGateway({
-          request,
-          requestUrl,
-          payload,
-          isHublaPayload,
-        });
 
         const event =
           normalizedWebhook.event ??
@@ -1118,9 +1117,44 @@ export const Route = createFileRoute(
            * Mantemos o plan_id existente para compatibilidade.
            */
 
+          /*
+           * Plano Básico x Premium:
+           * - compra com "básico" no nome do produto ou da oferta -> plano Básico (só Honda e Yamaha);
+           * - quem era Básico e comprou outra coisa (Premium, oferta especial) -> sobe para Premium;
+           * - o resto mantém o plano atual (sem plano = acesso a todas as montadoras).
+           */
+          const nomeDaCompra = `${productName ?? ""} ${offerName ?? ""}`
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase();
+          const compraBasica = /\bbasic[oa]?\b/.test(nomeDaCompra);
+          const { data: planosPorSlug } = await (supabaseAdmin as any)
+            .from("plans")
+            .select("id,slug")
+            .in("slug", ["basico", "premium"]);
+          const idBasico = planosPorSlug?.find((p: { slug: string }) => p.slug === "basico")?.id ?? null;
+          const idPremium = planosPorSlug?.find((p: { slug: string }) => p.slug === "premium")?.id ?? null;
+
+          // 1º: o ID da oferta está cadastrado em plans.offer_ids? Esse plano manda.
+          //     O ID do produto só vale se a oferta não estiver cadastrada (o produto é o mesmo em todas as ofertas).
+          let planoDaOferta: string | null = null;
+          if (offerId || productId) {
+            const { planoDaCompra } = await import("@/lib/planos.server");
+            const { data: todosPlanos } = await (supabaseAdmin as any).from("plans").select("*");
+            planoDaOferta =
+              planoDaCompra(todosPlanos ?? [], offerId ? String(offerId).trim() : null, productId ? String(productId).trim() : null)?.id ?? null;
+          }
+
+          // 2º: sem oferta cadastrada, vale a regra do nome ("básico" -> Básico)
           const planId =
-            existingSubscription?.plan_id ??
-            null;
+            planoDaOferta
+              ? planoDaOferta
+              : compraBasica && idBasico
+              ? idBasico
+              : existingSubscription?.plan_id && existingSubscription.plan_id === idBasico && !compraBasica
+                ? idPremium
+                : existingSubscription?.plan_id ??
+                  null;
 
           /*
            * ====================================================
@@ -1247,7 +1281,8 @@ export const Route = createFileRoute(
                   cancelled_at:
                     cancelledAt,
 
-                  gateway,
+                  gateway:
+                    isCoyotePay ? "coyote" : isHublaPayload ? "hubla" : "lastlink",
 
                   gateway_customer_id:
                     gatewayCustomerId ?? null,
@@ -1360,8 +1395,64 @@ export const Route = createFileRoute(
 
               now,
 
-              gateway,
+              gateway:
+                isCoyotePay ? "coyote" : isHublaPayload ? "hubla" : "lastlink",
             });
+          }
+
+          /*
+           * ====================================================
+           * 27.1 GRUPO DO WHATSAPP (order bump)
+           * ====================================================
+           */
+
+          if (Array.isArray(payload?.coyote_items) && !payload?.isTest) {
+            try {
+              const { atualizarGrupoPelaCompra } = await import("@/lib/grupo-whatsapp.server");
+              await atualizarGrupoPelaCompra({
+                userId: profile.id,
+                // itens da compra + a oferta/produto principal (o ID cadastrado pode ser do bump ou da oferta)
+                itens: [
+                  ...payload.coyote_items,
+                  { product_id: productId ?? null, offer_id: offerId ?? null, name: offerName ?? null, type: "main" },
+                ],
+                transactionId: transactionId ?? null,
+                ativar: paymentStatus === "paid",
+                revogar: paymentStatus === "refunded" || paymentStatus === "chargeback",
+              });
+            } catch (err) {
+              console.error("[Webhook] Erro ao atualizar o grupo do WhatsApp:", err);
+            }
+          }
+
+          /*
+           * 27.2 Reembolso/chargeback de quem tinha o grupo: avisa os admins para remover do WhatsApp.
+           *      Compra aprovada: guarda o telefone no perfil (se ainda não tiver) para esse aviso.
+           */
+
+          if (isCoyotePay && !payload?.isTest) {
+            try {
+              const telefone = typeof payload?.phone === "string" && payload.phone.trim() ? payload.phone.trim() : null;
+              if (paymentStatus === "paid" && telefone) {
+                await (supabaseAdmin as any).from("profiles").update({ phone: telefone }).eq("id", profile.id).is("phone", null);
+              }
+              if (paymentStatus === "refunded" || paymentStatus === "chargeback") {
+                const { registrarRemocaoDoGrupo } = await import("@/lib/grupo-whatsapp.server");
+                await registrarRemocaoDoGrupo({
+                  userId: profile.id,
+                  nome: buyerName ?? null,
+                  email: email ?? null,
+                  telefone,
+                  motivo: paymentStatus === "chargeback" ? "chargeback" : "reembolso",
+                  transactionId: transactionId ?? null,
+                  offerId: offerId ? String(offerId).trim() : null,
+                  productId: productId ? String(productId).trim() : null,
+                  itens: Array.isArray(payload?.coyote_items) ? payload.coyote_items : [],
+                });
+              }
+            } catch (err) {
+              console.error("[Webhook] Erro no aviso de remoção do grupo:", err);
+            }
           }
 
           /*
@@ -1378,9 +1469,7 @@ export const Route = createFileRoute(
                   profile.id,
 
                 action:
-                  event.startsWith(`${gateway}.`)
-                    ? event
-                    : `${gateway}.${event}`,
+                  `lastlink.${event}`,
 
                 meta:
                   payload as Json,
@@ -2526,7 +2615,7 @@ async function savePayment({
   transactionId: string;
   userId: string;
   subscriptionId: string;
-  gateway: PaymentGateway;
+  gateway: "hubla" | "lastlink" | "coyote";
   status: PaymentStatus;
   amount: number | null;
   paymentMethod: string | null;
@@ -2650,83 +2739,6 @@ async function savePayment({
  * HELPERS
  * ============================================================
  */
-
-function detectPaymentGateway({
-  request,
-  requestUrl,
-  payload,
-  isHublaPayload,
-}: {
-  request: Request;
-  requestUrl: URL;
-  payload: any;
-  isHublaPayload: boolean;
-}): PaymentGateway {
-  if (payload?.__source === "coyote") {
-    return "coyote";
-  }
-
-  const gatewayHints = [
-    requestUrl.searchParams.get("gateway"),
-    requestUrl.searchParams.get("platform"),
-    requestUrl.searchParams.get("provider"),
-    requestUrl.searchParams.get("source"),
-    request.headers.get("x-gateway"),
-    request.headers.get("x-platform"),
-    request.headers.get("x-provider"),
-    request.headers.get("x-webhook-source"),
-    payload?.gateway,
-    payload?.Gateway,
-    payload?.platform,
-    payload?.Platform,
-    payload?.provider,
-    payload?.Provider,
-    payload?.source,
-    payload?.Source,
-    payload?.data?.gateway,
-    payload?.data?.platform,
-    payload?.data?.provider,
-    payload?.data?.source,
-    payload?.Data?.Gateway,
-    payload?.Data?.Platform,
-    payload?.Data?.Provider,
-    payload?.Data?.Source,
-    payload?.event?.gateway,
-    payload?.event?.platform,
-    payload?.event?.provider,
-    payload?.event?.source,
-    payload?.data?.payment?.gateway,
-    payload?.data?.payment?.provider,
-    payload?.data?.purchase?.gateway,
-    payload?.data?.purchase?.provider,
-  ];
-
-  for (const hint of gatewayHints) {
-    if (typeof hint !== "string") {
-      continue;
-    }
-
-    const normalized = hint.trim().toLowerCase();
-
-    if (normalized.includes("coyote")) {
-      return "coyote";
-    }
-
-    if (normalized.includes("lowify")) {
-      return "lowify";
-    }
-
-    if (normalized.includes("hubla")) {
-      return "hubla";
-    }
-
-    if (normalized.includes("lastlink")) {
-      return "lastlink";
-    }
-  }
-
-  return isHublaPayload ? "hubla" : "lastlink";
-}
 
 function inferEventFromPayload(payload: any): string | undefined {
   const saleStatus =
@@ -2969,7 +2981,7 @@ function isGenericActivationEvent(
   }
 
   return [
-    
+
     "sale.paid",
     "sale.approved",
     "sale.success",
@@ -3331,6 +3343,7 @@ function adaptCoyotePayPayload(
 
     email: charge.customer?.email,
     full_name: charge.customer?.name,
+    phone: charge.customer?.phone ?? null,
 
     // a Coyote Pay manda em centavos
     amount:
@@ -3358,5 +3371,13 @@ function adaptCoyotePayPayload(
           name: charge.offer.name,
         }
       : undefined,
+
+    // todos os itens (produto principal + order bumps): o grupo do WhatsApp é liberado pelo ID do order bump
+    coyote_items: items.map((item) => ({
+      product_id: item?.product_id ?? null,
+      offer_id: item?.offer_id ?? null,
+      name: item?.name ?? null,
+      type: item?.type ?? null,
+    })),
   };
 }

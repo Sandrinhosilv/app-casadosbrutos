@@ -3,6 +3,7 @@ import {
   Link,
   useNavigate,
 } from "@tanstack/react-router";
+import { OfertaGestionMech } from "@/components/OfertaGestionMech";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { motion } from "framer-motion";
@@ -129,6 +130,8 @@ function Dashboard() {
         </h1>
       </motion.div>
 
+      <OfertaGestionMech className="mt-6" />
+
       {/* Cards de status */}
       <div className="mt-10 grid min-w-0 max-w-full gap-4 md:grid-cols-3">
         <StatCard
@@ -177,7 +180,7 @@ function Dashboard() {
         >
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">
-              Ative seu acesso à Casa dos Brutos
+              Ative o Casa dos Brutos
             </p>
 
             <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground">

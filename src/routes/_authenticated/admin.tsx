@@ -1,4 +1,5 @@
-﻿import {
+﻿import { AvisoAppENotificacoes } from "@/components/AppPWA";
+import {
   createFileRoute,
   Link,
   Outlet,
@@ -163,6 +164,7 @@ function AdminLayout() {
         </header>
 
         <main className="min-w-0 flex-1">
+          <AvisoAppENotificacoes admin />
           <div className="mx-auto w-full max-w-7xl p-4 md:p-6 lg:p-8">
             <Outlet />
           </div>

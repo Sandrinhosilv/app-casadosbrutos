@@ -26,6 +26,13 @@ export const Route = createFileRoute("/api/public/downloads/$manualId")({
         });
         if (!allowed) return new Response("Subscription required", { status: 402 });
 
+        // Plano Básico: só manuais das montadoras do plano (Honda e Yamaha)
+        const { planoDoUsuario, marcaDoManual, planoLiberaMarca } = await import("@/lib/planos.server");
+        const plano = await planoDoUsuario(verified.userId);
+        if (plano.marcasPermitidas && !planoLiberaMarca(plano, (await marcaDoManual(params.manualId))?.slug)) {
+          return new Response("Seu plano não inclui esta montadora. Faça upgrade para o Premium.", { status: 403 });
+        }
+
         const { data: manual } = await supabaseAdmin
           .from("manuals")
           .select("id, title, format, drive_file_id, file_size_bytes")

@@ -29,6 +29,7 @@ import {
 } from "@/lib/admin";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { ImportarPlanilha } from "@/components/admin/ImportarPlanilha";
 
 type UserRole = "user" | "admin";
 
@@ -592,17 +593,12 @@ function AdminUsers() {
     }
 
     try {
-      const result = await deactivateAccess({
+      await deactivateAccess({
         data: {
           userId: user.id,
           removeAuthUser: false,
         },
       });
-
-      if (!result.ok) {
-        toast.error(result.error);
-        return;
-      }
 
       toast.success(
         "Acesso do usuário inativado com sucesso.",
@@ -629,27 +625,33 @@ function AdminUsers() {
   async function removeUserFromAuth(
     user: AdminUser,
   ) {
-    const confirmed =
-      window.confirm(
-        `ATENÇÃO: isso removerá o usuário do auth e bloqueia o login imediatamente para ${user.email ?? "este usuário"}. Continuar?`
+    // Remoção não tem volta: pede para digitar o e-mail da conta.
+    const typed =
+      window.prompt(
+        `ATENÇÃO: isso APAGA a conta ${user.email ?? "deste usuário"} e não tem como desfazer.
+
+Para confirmar, digite o e-mail da conta:`
       );
 
-    if (!confirmed) {
+    if (
+      !typed ||
+      typed.trim().toLowerCase() !==
+        (user.email ?? "").trim().toLowerCase()
+    ) {
+      if (typed !== null) {
+        toast.error("E-mail não confere. Nada foi removido.");
+      }
+
       return;
     }
 
     try {
-      const result = await deactivateAccess({
+      await deactivateAccess({
         data: {
           userId: user.id,
           removeAuthUser: true,
         },
       });
-
-      if (!result.ok) {
-        toast.error(result.error);
-        return;
-      }
 
       toast.success(
         "Usuário removido do sistema com sucesso.",
@@ -702,6 +704,12 @@ function AdminUsers() {
               className="pl-9"
             />
           </div>
+
+          <ImportarPlanilha
+            aoConcluir={() => {
+              void usersQuery.refetch();
+            }}
+          />
 
           <Button
             type="button"
@@ -1141,27 +1149,38 @@ function AdminUsers() {
                               Cancelar
                             </Button>
 
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="destructive"
-                              onClick={() =>
-                                deactivateUser(user)
-                              }
-                            >
-                              Inativar
-                            </Button>
+                            {role === "admin" ? (
+                              <span
+                                className="self-center text-xs text-muted-foreground"
+                                title="Contas de administrador não podem ser inativadas nem removidas. Tire a permissão de admin antes."
+                              >
+                                Admin protegido
+                              </span>
+                            ) : (
+                              <>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() =>
+                                    deactivateUser(user)
+                                  }
+                                >
+                                  Inativar
+                                </Button>
 
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="destructive"
-                              onClick={() =>
-                                removeUserFromAuth(user)
-                              }
-                            >
-                              Remover
-                            </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() =>
+                                    removeUserFromAuth(user)
+                                  }
+                                >
+                                  Remover
+                                </Button>
+                              </>
+                            )}
                           </div>
                         </td>
                       </tr>

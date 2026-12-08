@@ -426,21 +426,44 @@ export const setUserRole =
         }
 
         const roleResult =
-          await setSingleUserRole(
-            supabaseAdmin,
-            data.userId,
-            data.role,
-          );
+          await supabaseAdmin
+            .from("user_roles")
+            .upsert(
+              {
+                user_id:
+                  data.userId,
+                role:
+                  data.role,
+                updated_at:
+                  new Date().toISOString(),
+              },
+              {
+                onConflict:
+                  "user_id",
+              },
+            )
+            .select(
+              "user_id, role",
+            )
+            .single();
 
-        if (roleResult.error) {
-          throw new Error(roleResult.error);
+        throwQueryError(
+          roleResult.error,
+          "Erro ao definir papel",
+        );
+
+        if (!roleResult.data) {
+          throw new Error(
+            "O papel foi atualizado, mas o Supabase não retornou os dados.",
+          );
         }
 
         return {
           ok: true,
           userId:
             data.userId,
-          role: data.role,
+          role:
+            roleResult.data.role,
         };
       },
     );
@@ -472,62 +495,39 @@ export const deactivateUserAccess =
     .handler(async ({ data, context }) => {
       await assertAdmin(context);
 
+      // Proteção: ninguém inativa/remove a própria conta nem a de um administrador
+      // (senão o app pode ficar sem nenhum admin).
+      if (data.userId === context.userId) {
+        throw new Error(
+          "Você não pode inativar ou remover a sua própria conta.",
+        );
+      }
+
       const { supabaseAdmin } =
         await import(
           "@/integrations/supabase/client.server"
         );
 
-      const now = new Date().toISOString();
+      const targetAdminResult =
+        await supabaseAdmin
+          .from("user_roles")
+          .select("id")
+          .eq("user_id", data.userId)
+          .eq("role", "admin")
+          .limit(1);
 
-      if (data.removeAuthUser) {
-        if (data.userId === context.userId) {
-          return {
-            ok: false,
-            userId: data.userId,
-            error: "Não é possível excluir sua própria conta de administrador.",
-          };
-        }
+      throwQueryError(
+        targetAdminResult.error,
+        "Erro ao verificar permissão do usuário",
+      );
 
-        const deleteResult =
-          await supabaseAdmin.auth.admin.deleteUser(
-            data.userId,
-          );
-
-        if (deleteResult.error) {
-          const error = deleteResult.error;
-          const detail = [
-            error.message,
-            "code" in error ? error.code : undefined,
-            "status" in error ? `HTTP ${error.status}` : undefined,
-          ]
-            .filter(Boolean)
-            .join(" | ");
-
-          console.error(
-            "[Admin] Falha ao excluir usuário no Supabase Auth:",
-            {
-              userId: data.userId,
-              message: error.message,
-              code: "code" in error ? error.code : undefined,
-              status: "status" in error ? error.status : undefined,
-            },
-          );
-
-          return {
-            ok: false,
-            userId: data.userId,
-            error: detail
-              ? `Falha ao excluir usuário no Supabase Auth: ${detail}`
-              : "Falha ao excluir usuário no Supabase Auth. Verifique os logs da função na Vercel.",
-          };
-        }
-
-        return {
-          ok: true,
-          userId: data.userId,
-          removedAuthUser: true,
-        };
+      if (targetAdminResult.data?.length) {
+        throw new Error(
+          "Essa conta é de administrador. Tire a permissão de admin dela antes de inativar ou remover.",
+        );
       }
+
+      const now = new Date().toISOString();
 
       const profileResult =
         await supabaseAdmin
@@ -570,134 +570,45 @@ export const deactivateUserAccess =
         "Erro ao inativar assinatura",
       );
 
-      const roleResult =
-        await setSingleUserRole(
-          supabaseAdmin,
-          data.userId,
-          "user",
-        );
+      const userRoleResult =
+        await supabaseAdmin
+          .from("user_roles")
+          .upsert(
+            {
+              user_id: data.userId,
+              role: "user",
+              updated_at: now,
+            },
+            {
+              onConflict: "user_id",
+            },
+          )
+          .select()
+          .single();
 
-      if (roleResult.error) {
-        throw new Error(roleResult.error);
+      throwQueryError(
+        userRoleResult.error,
+        "Erro ao atualizar papel do usuário",
+      );
+
+      if (data.removeAuthUser) {
+        const deleteAuthUserResult =
+          await supabaseAdmin.auth.admin.deleteUser(
+            data.userId,
+          );
+
+        if (deleteAuthUserResult.error) {
+          throw new Error(
+            deleteAuthUserResult.error.message ||
+              "Não foi possível remover o usuário do auth.",
+          );
+        }
       }
 
       return {
         ok: true,
         userId: data.userId,
+        removedAuthUser: !!data.removeAuthUser,
         status: "cancelled",
       };
     });
-
-async function setSingleUserRole(
-  supabaseAdmin: any,
-  userId: string,
-  role: UserRole,
-): Promise<{ error: string | null }> {
-  const existingResult =
-    await supabaseAdmin
-      .from("user_roles")
-      .select("id, role")
-      .eq("user_id", userId);
-
-  if (existingResult.error) {
-    const error = existingResult.error;
-    const message = [
-      error.message,
-      error.details,
-      error.hint,
-      error.code,
-    ]
-      .filter(Boolean)
-      .join(" | ");
-
-    console.error(
-      "[Admin] Erro ao consultar papéis do usuário:",
-      { userId, ...error },
-    );
-
-    return {
-      error: `Erro ao consultar papéis do usuário: ${message || "erro desconhecido"}`,
-    };
-  }
-
-  const existingRoles = existingResult.data ?? [];
-  const selectedRole =
-    existingRoles.find(
-      (entry: { role: string }) => entry.role === role,
-    ) ?? existingRoles[0];
-
-  if (!selectedRole) {
-    const insertResult =
-      await supabaseAdmin
-        .from("user_roles")
-        .insert({
-          user_id: userId,
-          role,
-          updated_at: new Date().toISOString(),
-        });
-
-    if (insertResult.error) {
-      console.error(
-        "[Admin] Erro ao criar papel do usuário:",
-        { userId, ...insertResult.error },
-      );
-
-      return {
-        error: `Erro ao criar papel do usuário: ${insertResult.error.message || "erro desconhecido"}`,
-      };
-    }
-
-    return { error: null };
-  }
-
-  const duplicateIds = existingRoles
-    .filter(
-      (entry: { id: string }) => entry.id !== selectedRole.id,
-    )
-    .map(
-      (entry: { id: string }) => entry.id,
-    );
-
-  if (duplicateIds.length > 0) {
-    const deleteResult =
-      await supabaseAdmin
-        .from("user_roles")
-        .delete()
-        .in("id", duplicateIds);
-
-    if (deleteResult.error) {
-      console.error(
-        "[Admin] Erro ao remover papéis duplicados:",
-        { userId, ...deleteResult.error },
-      );
-
-      return {
-        error: `Erro ao normalizar papéis do usuário: ${deleteResult.error.message || "erro desconhecido"}`,
-      };
-    }
-  }
-
-  if (selectedRole.role !== role) {
-    const updateResult =
-      await supabaseAdmin
-        .from("user_roles")
-        .update({
-          role,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", selectedRole.id);
-
-    if (updateResult.error) {
-      console.error(
-        "[Admin] Erro ao atualizar papel do usuário:",
-        { userId, ...updateResult.error },
-      );
-
-      return {
-        error: `Erro ao atualizar papel do usuário: ${updateResult.error.message || "erro desconhecido"}`,
-      };
-    }
-  }
-
-  return { error: null };
-}
